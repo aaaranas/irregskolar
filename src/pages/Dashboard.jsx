@@ -328,7 +328,7 @@ export default function Dashboard() {
                 {showSearch && (
                   <div className="relative sm:w-72">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400"><Icon name="search" className="w-4 h-4" /></span>
-                    <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search code or title…" className="input pl-9 py-2" />
+                    <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search code or title…" aria-label="Search subjects" className="input pl-9 py-2" />
                   </div>
                 )}
               </div>
@@ -373,7 +373,7 @@ export default function Dashboard() {
                         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">{label}</h3>
                         <div className="flex items-center gap-3 text-xs">
                           <button onClick={() => bulkSet(ids, 'passed', label)} className="text-brand-700 hover:text-brand-800 font-medium">Mark all passed</button>
-                          <button onClick={() => bulkSet(ids, null, label)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:text-slate-300">Clear</button>
+                          <button onClick={() => bulkSet(ids, null, label)} className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Clear</button>
                         </div>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -40,7 +40,7 @@ export function ToastProvider({ children }) {
                 {cfg.icon}
               </span>
               <span className="text-sm text-slate-700 dark:text-slate-200 flex-1">{t.message}</span>
-              <span className="text-slate-300 group-hover:text-slate-600 dark:text-slate-300 text-xs">✕</span>
+              <span className="text-slate-300 group-hover:text-slate-600 dark:hover:text-slate-300 text-xs">✕</span>
             </button>
           )
         })}

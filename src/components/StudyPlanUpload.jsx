@@ -185,7 +185,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
         />
         {error && <p className="text-red-600 text-xs">{error}</p>}
         {onCancel && (
-          <button onClick={onCancel} className="w-full text-xs text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:text-slate-200">
+          <button onClick={onCancel} className="w-full text-xs text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-200">
             Cancel
           </button>
         )}

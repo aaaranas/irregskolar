@@ -100,6 +100,7 @@ export function SubjectCard({
         <select
           value={status === 'locked' || status === 'eligible' ? '' : status}
           onChange={e => onStatusChange(subject.id, e.target.value)}
+          aria-label={`Status for ${subject.code}`}
           className="w-full text-xs py-2 px-2.5 rounded-lg border border-black/10 dark:border-white/15 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200
                      cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500/50"
         >
