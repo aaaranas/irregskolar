@@ -18,10 +18,20 @@ const STATUS_LABELS = {
   locked:     'Locked',
 }
 
+// Statuses a student can assign to a subject (for marking past semesters).
+const SELECTABLE_STATUSES = [
+  { value: '',           label: 'Not yet taken' },
+  { value: 'passed',     label: 'Passed' },
+  { value: 'failed',     label: 'Failed' },
+  { value: 'enrolled',   label: 'Currently enrolled' },
+  { value: 'waived',     label: 'Waived / credited' },
+  { value: 'incomplete', label: 'Incomplete (INC)' },
+]
+
 /**
- * @param {{ subject, status, grade, onStatusChange }}
+ * @param {{ subject, status, grade, onStatusChange, selectable }}
  */
-export function SubjectCard({ subject, status = 'locked', grade, onStatusChange }) {
+export function SubjectCard({ subject, status = 'locked', grade, onStatusChange, selectable = false }) {
   return (
     <div className={`rounded-xl border p-4 space-y-2 ${STATUS_STYLES[status]}`}>
       <div className="flex items-start justify-between gap-2">
@@ -44,7 +54,19 @@ export function SubjectCard({ subject, status = 'locked', grade, onStatusChange 
         </span>
       </div>
 
-      {onStatusChange && status === 'eligible' && (
+      {onStatusChange && selectable && (
+        <select
+          value={status === 'locked' || status === 'eligible' ? '' : status}
+          onChange={e => onStatusChange(subject.id, e.target.value)}
+          className="w-full mt-1 text-xs py-1.5 px-2 rounded-lg border border-black/10 bg-white/70 text-gray-700 focus:outline-none focus:ring-1 focus:ring-green-500"
+        >
+          {SELECTABLE_STATUSES.map(o => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </select>
+      )}
+
+      {onStatusChange && !selectable && status === 'eligible' && (
         <button
           onClick={() => onStatusChange(subject.id, 'enrolled')}
           className="w-full mt-1 text-xs py-1.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700 transition-colors"

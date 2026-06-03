@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import StudyPlanUpload from '../components/StudyPlanUpload'
 
 export default function OnboardingPage({ userId, onComplete }) {
   const [programs,       setPrograms]       = useState([])
@@ -9,12 +10,20 @@ export default function OnboardingPage({ userId, onComplete }) {
   const [reason,         setReason]         = useState('shifted')
   const [loading,        setLoading]        = useState(false)
   const [error,          setError]          = useState('')
+  const [showImport,     setShowImport]     = useState(false)
 
-  useEffect(() => {
-    supabase.from('programs').select('id, code, name').then(({ data }) => {
-      setPrograms(data || [])
-    })
+  const loadPrograms = useCallback(async () => {
+    const { data } = await supabase.from('programs').select('id, code, name').order('name')
+    setPrograms(data || [])
   }, [])
+
+  useEffect(() => { loadPrograms() }, [loadPrograms])
+
+  async function handleImported(newProgramId) {
+    await loadPrograms()
+    setProgramId(newProgramId)
+    setShowImport(false)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -28,6 +37,22 @@ export default function OnboardingPage({ userId, onComplete }) {
 
     if (error) { setError(error.message); setLoading(false); return }
     onComplete()
+  }
+
+  if (showImport) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 w-full max-w-3xl p-8 space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-green-700">Import a study plan</h1>
+            <p className="text-gray-500 text-sm mt-1">
+              Upload your program-of-study PDF. We'll read the subjects so you can review and save them.
+            </p>
+          </div>
+          <StudyPlanUpload onSaved={handleImported} onCancel={() => setShowImport(false)} />
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -76,6 +101,13 @@ export default function OnboardingPage({ userId, onComplete }) {
                 <option key={p.id} value={p.id}>{p.code} — {p.name}</option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => setShowImport(true)}
+              className="mt-2 text-xs text-green-700 hover:text-green-800 font-medium"
+            >
+              Don't see your program? Upload a study-plan PDF →
+            </button>
           </div>
 
           <div>

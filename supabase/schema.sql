@@ -66,15 +66,27 @@ create policy "Students manage own subjects"
   on student_subjects for all
   using (auth.uid() = student_id);
 
--- Public read for programs and subjects (curriculum is not private)
+-- Curriculum data (programs / subjects / prerequisites) is shared, not private:
+-- anyone may read it, and any signed-in student may contribute it (e.g. via the
+-- in-app study-plan PDF import). Tighten to an admin/adviser role later if needed.
+alter table programs      enable row level security;
+alter table subjects      enable row level security;
+alter table prerequisites enable row level security;
+
 create policy "Public read programs"
   on programs for select using (true);
+create policy "Authenticated write programs"
+  on programs for all to authenticated using (true) with check (true);
 
 create policy "Public read subjects"
   on subjects for select using (true);
+create policy "Authenticated write subjects"
+  on subjects for all to authenticated using (true) with check (true);
 
 create policy "Public read prerequisites"
   on prerequisites for select using (true);
+create policy "Authenticated write prerequisites"
+  on prerequisites for all to authenticated using (true) with check (true);
 
 -- ============================================================
 --  Sample seed data (optional — delete if seeding via admin UI)

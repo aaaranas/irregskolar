@@ -51,6 +51,17 @@ export function useStudentCurriculum(studentId, programId) {
    * Update a single subject's status (e.g. mark as passed/failed).
    */
   const updateSubjectStatus = useCallback(async (subjectId, status, grade = null) => {
+    // An empty/null status means "clear this record" (subject not yet taken).
+    if (!status) {
+      const { error } = await supabase
+        .from('student_subjects')
+        .delete()
+        .eq('student_id', studentId)
+        .eq('subject_id', subjectId)
+      if (!error) await load()
+      return { error }
+    }
+
     const { error } = await supabase
       .from('student_subjects')
       .upsert({ student_id: studentId, subject_id: subjectId, status, grade })
