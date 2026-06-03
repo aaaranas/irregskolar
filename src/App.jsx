@@ -1,9 +1,10 @@
 import { useAuth } from './hooks/useAuth'
 import LoginPage from './pages/LoginPage'
+import OnboardingPage from './pages/OnboardingPage'
 import Dashboard from './pages/Dashboard'
 
 export default function App() {
-  const { session, loading } = useAuth()
+  const { session, needsOnboarding, loading, refreshStudent } = useAuth()
 
   if (loading) {
     return (
@@ -13,5 +14,7 @@ export default function App() {
     )
   }
 
-  return session ? <Dashboard /> : <LoginPage />
+  if (!session) return <LoginPage />
+  if (needsOnboarding) return <OnboardingPage userId={session.user.id} onComplete={refreshStudent} />
+  return <Dashboard />
 }

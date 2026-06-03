@@ -3,25 +3,25 @@ import { supabase } from '../lib/supabaseClient'
 
 /**
  * Provides current auth session + student profile.
+ * needsOnboarding = true when student row exists but program_id is not yet set.
  */
 export function useAuth() {
-  const [session, setSession]   = useState(null)
-  const [student, setStudent]   = useState(null)
-  const [loading, setLoading]   = useState(true)
+  const [session,         setSession]         = useState(null)
+  const [student,         setStudent]         = useState(null)
+  const [needsOnboarding, setNeedsOnboarding] = useState(false)
+  const [loading,         setLoading]         = useState(true)
 
   useEffect(() => {
-    // Initial session check
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session)
       if (session) fetchStudent(session.user.id)
       else setLoading(false)
     })
 
-    // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
       if (session) fetchStudent(session.user.id)
-      else { setStudent(null); setLoading(false) }
+      else { setStudent(null); setNeedsOnboarding(false); setLoading(false) }
     })
 
     return () => subscription.unsubscribe()
@@ -33,7 +33,14 @@ export function useAuth() {
       .select('*, programs(code, name)')
       .eq('id', userId)
       .single()
-    setStudent(data)
+
+    if (!data || !data.program_id) {
+      setNeedsOnboarding(true)
+      setStudent(data)
+    } else {
+      setNeedsOnboarding(false)
+      setStudent(data)
+    }
     setLoading(false)
   }
 
@@ -49,5 +56,9 @@ export function useAuth() {
     return supabase.auth.signOut()
   }
 
-  return { session, student, loading, signIn, signUp, signOut }
+  async function refreshStudent() {
+    if (session) await fetchStudent(session.user.id)
+  }
+
+  return { session, student, needsOnboarding, loading, signIn, signUp, signOut, refreshStudent }
 }
