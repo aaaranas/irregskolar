@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ReactFlow override — keep canvas transparent */
+.react-flow__renderer {
+  border-radius: 0.75rem;
+}
