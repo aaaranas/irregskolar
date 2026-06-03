@@ -70,6 +70,26 @@ export function useStudentCurriculum(studentId, programId) {
     return { error }
   }, [studentId, load])
 
+  /**
+   * Set the same status for many subjects at once (e.g. "mark a whole semester
+   * as passed"). An empty/null status clears the records. One round-trip + one refresh.
+   */
+  const setManyStatuses = useCallback(async (subjectIds, status) => {
+    if (!studentId || subjectIds.length === 0) return { error: null }
+
+    const { error } = status
+      ? await supabase.from('student_subjects').upsert(
+          subjectIds.map(subject_id => ({ student_id: studentId, subject_id, status }))
+        )
+      : await supabase.from('student_subjects')
+          .delete()
+          .eq('student_id', studentId)
+          .in('subject_id', subjectIds)
+
+    if (!error) await load()
+    return { error }
+  }, [studentId, load])
+
   return {
     allSubjects,
     prerequisites,
@@ -79,6 +99,7 @@ export function useStudentCurriculum(studentId, programId) {
     loading,
     error,
     updateSubjectStatus,
+    setManyStatuses,
     refresh: load,
   }
 }

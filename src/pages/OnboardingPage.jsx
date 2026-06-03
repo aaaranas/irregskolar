@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import StudyPlanUpload from '../components/StudyPlanUpload'
+import { Icon } from '../components/Icon'
 
 export default function OnboardingPage({ userId, onComplete }) {
   const [programs,       setPrograms]       = useState([])
@@ -41,11 +42,11 @@ export default function OnboardingPage({ userId, onComplete }) {
 
   if (showImport) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 w-full max-w-3xl p-8 space-y-6">
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <div className="card w-full max-w-3xl p-8 space-y-6 animate-fade-in-up">
           <div>
-            <h1 className="text-2xl font-bold text-green-700">Import a study plan</h1>
-            <p className="text-gray-500 text-sm mt-1">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Import a study plan</h1>
+            <p className="text-slate-600 dark:text-slate-300 text-sm mt-1">
               Upload your program-of-study PDF. We'll read the subjects so you can review and save them.
             </p>
           </div>
@@ -56,45 +57,48 @@ export default function OnboardingPage({ userId, onComplete }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 w-full max-w-md p-8 space-y-6">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="card w-full max-w-md p-8 space-y-6 animate-fade-in-up">
         <div>
-          <h1 className="text-2xl font-bold text-green-700">IrregSkolar</h1>
-          <p className="text-gray-500 text-sm mt-1">Let's set up your profile first.</p>
+          <div className="flex items-center gap-2.5 text-xl font-bold text-brand-700 font-display tracking-tight">
+            <span className="w-9 h-9 rounded-xl bg-brand-700 text-white grid place-items-center"><Icon name="cap" className="w-5 h-5" /></span>
+            IrregSkolar
+          </div>
+          <p className="text-slate-600 dark:text-slate-300 text-sm mt-2">Let's set up your profile first.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Full name</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">Full name</label>
             <input
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder="Juan dela Cruz"
               required
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="input"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Student number</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">Student number</label>
             <input
               type="text"
               value={studentNumber}
               onChange={e => setStudentNumber(e.target.value)}
               placeholder="2021-12345"
               required
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="input"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Degree program</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">Degree program</label>
             <select
               value={programId}
               onChange={e => setProgramId(e.target.value)}
               required
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="input"
             >
               <option value="">Select your program</option>
               {programs.map(p => (
@@ -104,18 +108,18 @@ export default function OnboardingPage({ userId, onComplete }) {
             <button
               type="button"
               onClick={() => setShowImport(true)}
-              className="mt-2 text-xs text-green-700 hover:text-green-800 font-medium"
+              className="mt-2 text-xs text-brand-700 hover:text-brand-800 font-medium"
             >
               Don't see your program? Upload a study-plan PDF →
             </button>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Reason for being irregular</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5">Reason for being irregular</label>
             <select
               value={reason}
               onChange={e => setReason(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="input"
             >
               <option value="shifted">Shifted from another program</option>
               <option value="failed">Failed required subject(s)</option>
@@ -125,13 +129,11 @@ export default function OnboardingPage({ userId, onComplete }) {
             </select>
           </div>
 
-          {error && <p className="text-red-600 text-xs">{error}</p>}
+          {error && (
+            <p className="text-red-600 text-xs bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</p>
+          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-green-700 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-green-800 disabled:opacity-50 transition-colors"
-          >
+          <button type="submit" disabled={loading} className="btn-primary w-full py-3">
             {loading ? 'Saving…' : 'Get started'}
           </button>
         </form>

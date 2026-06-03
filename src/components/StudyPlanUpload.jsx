@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { useToast } from './Toast'
+import { Icon } from './Icon'
 
 /** Derive a short program code from a name, e.g. "BS Computer Science" -> "BSCS". */
 function suggestCode(name) {
@@ -28,6 +30,7 @@ const blankRow = () => ({
  * }} props
  */
 export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = null }) {
+  const toast = useToast()
   const fileRef = useRef(null)
   const [step, setStep] = useState('upload') // 'upload' | 'review' | 'saving'
   const [parsing, setParsing] = useState(false)
@@ -144,6 +147,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
         if (e3) throw e3
       }
 
+      toast(`Imported ${cleanRows.length} subjects into ${programName.trim() || existingProgram?.name}`)
       onSaved(programId)
     } catch (err) {
       console.error('Save study plan error:', err)
@@ -160,12 +164,15 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={parsing}
-          className="w-full border-2 border-dashed border-gray-300 rounded-xl py-10 text-center hover:border-green-500 hover:bg-green-50 transition-colors disabled:opacity-60"
+          className="group w-full border-2 border-dashed border-slate-300 rounded-2xl py-12 text-center hover:border-brand-500 hover:bg-brand-50/50 transition-colors disabled:opacity-60"
         >
-          <p className="text-sm font-medium text-gray-700">
-            {parsing ? 'Reading your PDF…' : 'Upload your study-plan PDF'}
+          <span className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-brand-100 text-brand-700 grid place-items-center group-hover:scale-105 transition-transform">
+            <Icon name="upload" className="w-6 h-6" />
+          </span>
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
+            {parsing ? 'Reading your PDF…' : 'Click to upload your study-plan PDF'}
           </p>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Your program-of-study / curriculum sheet. We'll read it and let you review before saving.
           </p>
         </button>
@@ -178,7 +185,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
         />
         {error && <p className="text-red-600 text-xs">{error}</p>}
         {onCancel && (
-          <button onClick={onCancel} className="w-full text-xs text-gray-500 hover:text-gray-700">
+          <button onClick={onCancel} className="w-full text-xs text-slate-600 dark:text-slate-300 hover:text-slate-700 dark:text-slate-200">
             Cancel
           </button>
         )}
@@ -191,8 +198,8 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-lg font-semibold text-gray-800">Review the parsed study plan</h2>
-        <p className="text-xs text-gray-500 mt-1">
+        <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Review the parsed study plan</h2>
+        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
           We read {rows.length} subject{rows.length !== 1 ? 's' : ''} ({totalUnits} units). Fix anything
           that looks off, then save. Prereqs are comma-separated subject codes.
         </p>
@@ -200,42 +207,42 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
 
       {warnings.map((w, i) => (
         <p key={i} className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-          ⚠️ {w}
+          {w}
         </p>
       ))}
 
       {existingProgram ? (
-        <p className="text-sm text-gray-600 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-          Adding these subjects to <span className="font-medium text-gray-800">{existingProgram.name}</span>.
+        <p className="text-sm text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-white/10 rounded-lg px-3 py-2">
+          Adding these subjects to <span className="font-medium text-slate-800 dark:text-slate-100">{existingProgram.name}</span>.
         </p>
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Program name</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Program name</label>
             <input
               value={programName}
               onChange={e => setProgramName(e.target.value)}
               placeholder="Bachelor of Science in Computer Science"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full border border-slate-300 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-gray-600 mb-1">Short code</label>
+            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Short code</label>
             <input
               value={programCode}
               onChange={e => setProgramCode(e.target.value)}
               placeholder="BSCS"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+              className="w-full border border-slate-300 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
         </div>
       )}
 
-      <div className="border border-gray-200 rounded-xl overflow-hidden">
+      <div className="border border-slate-200 dark:border-white/10 rounded-xl overflow-hidden">
         <div className="overflow-x-auto max-h-96 overflow-y-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 sticky top-0">
-              <tr className="text-left text-xs text-gray-500">
+            <thead className="bg-slate-50 dark:bg-slate-800 sticky top-0">
+              <tr className="text-left text-xs text-slate-600 dark:text-slate-300">
                 <th className="px-2 py-2 font-medium">Code</th>
                 <th className="px-2 py-2 font-medium">Title</th>
                 <th className="px-2 py-2 font-medium w-16">Units</th>
@@ -247,19 +254,19 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
             </thead>
             <tbody>
               {rows.map((r, i) => (
-                <tr key={i} className="border-t border-gray-100">
+                <tr key={i} className="border-t border-slate-100 dark:border-white/10">
                   <td className="px-1 py-1">
                     <input
                       value={r.code}
                       onChange={e => updateRow(i, { code: e.target.value })}
-                      className="w-24 border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
+                      className="w-24 border border-slate-200 dark:border-white/10 dark:bg-slate-800 dark:text-slate-100 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </td>
                   <td className="px-1 py-1">
                     <input
                       value={r.title}
                       onChange={e => updateRow(i, { title: e.target.value })}
-                      className="w-full min-w-[10rem] border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
+                      className="w-full min-w-[10rem] border border-slate-200 dark:border-white/10 dark:bg-slate-800 dark:text-slate-100 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </td>
                   <td className="px-1 py-1">
@@ -268,7 +275,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
                       min="0"
                       value={r.units}
                       onChange={e => updateRow(i, { units: e.target.value })}
-                      className="w-14 border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
+                      className="w-14 border border-slate-200 dark:border-white/10 dark:bg-slate-800 dark:text-slate-100 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </td>
                   <td className="px-1 py-1">
@@ -278,7 +285,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
                       max="5"
                       value={r.year_level ?? ''}
                       onChange={e => updateRow(i, { year_level: e.target.value })}
-                      className="w-12 border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
+                      className="w-12 border border-slate-200 dark:border-white/10 dark:bg-slate-800 dark:text-slate-100 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </td>
                   <td className="px-1 py-1">
@@ -288,7 +295,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
                       max="3"
                       value={r.semester ?? ''}
                       onChange={e => updateRow(i, { semester: e.target.value })}
-                      className="w-12 border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
+                      className="w-12 border border-slate-200 dark:border-white/10 dark:bg-slate-800 dark:text-slate-100 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </td>
                   <td className="px-1 py-1">
@@ -303,13 +310,13 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
                         })
                       }
                       placeholder="e.g. CS 11"
-                      className="w-full min-w-[8rem] border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-green-500"
+                      className="w-full min-w-[8rem] border border-slate-200 dark:border-white/10 dark:bg-slate-800 dark:text-slate-100 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500"
                     />
                   </td>
                   <td className="px-1 py-1 text-center">
                     <button
                       onClick={() => removeRow(i)}
-                      className="text-gray-300 hover:text-red-500 text-sm"
+                      className="text-slate-300 hover:text-red-500 text-sm"
                       title="Remove row"
                     >
                       ✕
@@ -322,7 +329,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
         </div>
         <button
           onClick={addRow}
-          className="w-full text-xs text-green-700 hover:bg-green-50 py-2 border-t border-gray-100"
+          className="w-full text-xs text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-500/10 py-2 border-t border-slate-100 dark:border-white/10"
         >
           + Add subject
         </button>
@@ -331,17 +338,13 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
       {error && <p className="text-red-600 text-xs">{error}</p>}
 
       <div className="flex gap-3">
-        <button
-          onClick={handleSave}
-          disabled={step === 'saving'}
-          className="flex-1 bg-green-700 text-white py-2.5 rounded-lg text-sm font-medium hover:bg-green-800 disabled:opacity-50 transition-colors"
-        >
+        <button onClick={handleSave} disabled={step === 'saving'} className="btn-primary flex-1">
           {step === 'saving' ? 'Saving…' : `Save study plan (${rows.length} subjects)`}
         </button>
         <button
           onClick={() => { setStep('upload'); setRows([]); setError(''); setWarnings([]) }}
           disabled={step === 'saving'}
-          className="px-4 py-2.5 rounded-lg text-sm font-medium text-gray-600 border border-gray-300 hover:bg-gray-50 disabled:opacity-50"
+          className="btn-ghost"
         >
           Re-upload
         </button>

@@ -61,7 +61,7 @@ export function CurriculumGraph({ subjects, prerequisites, statusMap }) {
   }))
 
   return (
-    <div className="rounded-xl border border-gray-200 overflow-hidden" style={{ height: 500 }}>
+    <div className="rounded-xl border border-slate-200 dark:border-white/10 overflow-hidden bg-white/40 dark:bg-slate-900/40" style={{ height: 500 }}>
       <ReactFlow nodes={nodes} edges={edges} fitView fitViewOptions={{ padding: 0.2 }}>
         <Background color="#e5e7eb" gap={20} />
         <Controls />
