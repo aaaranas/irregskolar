@@ -9,6 +9,8 @@ import { SubjectCard } from '../components/SubjectCard'
 import { CurriculumGraph } from '../components/CurriculumGraph'
 import { ProgressBar } from '../components/ProgressBar'
 import { SemesterPlanner } from '../components/SemesterPlanner'
+import { GpaCalculator } from '../components/GpaCalculator'
+import { GradeCalculator } from '../components/GradeCalculator'
 import StudyPlanUpload from '../components/StudyPlanUpload'
 
 function useCountUp(target, duration = 700) {
@@ -53,6 +55,8 @@ const NAV = [
   { key: 'all',      label: 'By semester',   icon: 'layers' },
   { key: 'plan',     label: 'My plan',       icon: 'list' },
   { key: 'graph',    label: 'Curriculum map', icon: 'map' },
+  { key: 'gpa',      label: 'GPA calculator', icon: 'calculator' },
+  { key: 'grade',    label: 'Grade calculator', icon: 'percent' },
 ]
 
 const STATUS_FILTERS = [
@@ -240,8 +244,16 @@ export default function Dashboard() {
 
       {/* Main */}
       <main className="flex-1 min-w-0 px-5 sm:px-8 py-8 max-w-5xl mx-auto w-full">
-        {/* Empty program */}
-        {allSubjects.length === 0 ? (
+        {/* Calculators — available regardless of whether a curriculum is loaded */}
+        {(activeTab === 'gpa' || activeTab === 'grade') ? (
+          <div className="space-y-6">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+              {NAV.find(n => n.key === activeTab)?.label}
+            </h1>
+            {activeTab === 'gpa'   && <GpaCalculator semesterGroups={semesterGroups} />}
+            {activeTab === 'grade' && <GradeCalculator />}
+          </div>
+        ) : allSubjects.length === 0 ? (
           <div className="card border-2 border-dashed border-brand-300 dark:border-brand-500/30 bg-brand-50/40 dark:bg-brand-500/5 p-12 text-center space-y-3 animate-fade-in-up">
             <span className="w-14 h-14 mx-auto rounded-2xl bg-brand-100 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 grid place-items-center"><Icon name="upload" className="w-7 h-7" /></span>
             <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">No curriculum loaded yet</h2>
