@@ -1,25 +1,27 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { Icon } from './Icon'
 import { POINT_GRADES, computeGwa, honorStanding, PASSING_MAX } from '../lib/grades'
+import { parseGpaFile } from '../lib/gradeFileParser'
 
 let _id = 0
 const newRow = (over = {}) => ({ id: ++_id, name: '', units: 3, grade: '', ...over })
 
 /**
- * Semestral GWA calculator. Subjects can be preloaded from a curriculum term
- * or typed in manually; each subject is weighted by its units.
- *
- * @param {{ semesterGroups?: Array<{year, semester, subjects}> }} props
+ * Semestral GWA calculator. Subjects can be preloaded from a curriculum term,
+ * uploaded from a CSV/text file, or typed in manually.
  */
 export function GpaCalculator({ semesterGroups = [] }) {
-  const [rows, setRows] = useState([newRow(), newRow(), newRow()])
+  const [rows, setRows]         = useState([newRow(), newRow(), newRow()])
+  const [calculated, setCalc]   = useState(false)
+  const [uploadError, setUploadError] = useState('')
+  const fileRef = useRef(null)
 
   const { gwa, units } = useMemo(() => computeGwa(rows), [rows])
   const standing = honorStanding(gwa)
 
-  const update = (id, patch) => setRows(rs => rs.map(r => (r.id === id ? { ...r, ...patch } : r)))
-  const remove = id => setRows(rs => rs.filter(r => r.id !== id))
-  const add = () => setRows(rs => [...rs, newRow()])
+  const update = (id, patch) => { setRows(rs => rs.map(r => (r.id === id ? { ...r, ...patch } : r))); setCalc(false) }
+  const remove = id => { setRows(rs => rs.filter(r => r.id !== id)); setCalc(false) }
+  const add    = () => { setRows(rs => [...rs, newRow()]); setCalc(false) }
 
   function preload(e) {
     const idx = e.target.value
@@ -27,6 +29,27 @@ export function GpaCalculator({ semesterGroups = [] }) {
     const g = semesterGroups[Number(idx)]
     if (!g) return
     setRows(g.subjects.map(s => newRow({ name: `${s.code} — ${s.title}`, units: s.units, grade: '' })))
+    setCalc(false)
+  }
+
+  function handleFile(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadError('')
+    const reader = new FileReader()
+    reader.onload = ev => {
+      try {
+        const parsed = parseGpaFile(ev.target.result)
+        if (parsed.length === 0) { setUploadError('No rows found — check that the file has subject, units, and grade columns.'); return }
+        setRows(parsed.map(r => newRow(r)))
+        setCalc(false)
+      } catch {
+        setUploadError('Could not read file.')
+      }
+    }
+    reader.readAsText(file)
+    // reset so the same file can be re-uploaded
+    e.target.value = ''
   }
 
   return (
@@ -49,9 +72,23 @@ export function GpaCalculator({ semesterGroups = [] }) {
             ))}
           </select>
         )}
+
+        {/* File upload */}
+        <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/plain,text/csv" className="hidden" onChange={handleFile} />
+        <button onClick={() => fileRef.current?.click()} className="btn-ghost py-2">
+          <Icon name="upload" className="w-4 h-4" /> Upload grades file
+        </button>
+
         <button onClick={add} className="btn-ghost py-2">
           <Icon name="check" className="w-4 h-4" /> Add subject
         </button>
+      </div>
+
+      {/* Upload hint */}
+      <div className={`text-xs rounded-lg px-3 py-2 ${uploadError ? 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400' : 'bg-slate-50 text-slate-500 dark:bg-white/5 dark:text-slate-400'}`}>
+        {uploadError
+          ? uploadError
+          : 'Accepted: CSV or plain-text file with columns Subject, Units, Grade. Grades can be UP point grades (1.00–5.00) or percentages (60–100).'}
       </div>
 
       {/* Rows */}
@@ -96,25 +133,35 @@ export function GpaCalculator({ semesterGroups = [] }) {
         ))}
       </div>
 
+      {/* Calculate button */}
+      <button onClick={() => setCalc(true)} className="btn-primary w-full sm:w-auto">
+        <Icon name="calculator" className="w-4 h-4" /> Calculate GWA
+      </button>
+
       {/* Result */}
-      <div className="card p-5 flex items-center justify-between bg-gradient-to-br from-brand-50 to-white dark:from-brand-500/10 dark:to-transparent">
-        <div>
-          <p className="text-sm text-slate-600 dark:text-slate-300">Semestral GWA</p>
-          <p className="text-4xl font-bold font-display text-slate-900 dark:text-slate-100 tabular-nums mt-1">
-            {gwa != null ? gwa.toFixed(4) : '—'}
-          </p>
-          {gwa != null && (
-            <p className={`text-xs mt-1 font-medium ${gwa <= PASSING_MAX ? 'text-brand-700 dark:text-brand-300' : 'text-red-600 dark:text-red-400'}`}>
-              {gwa <= PASSING_MAX ? 'Passing standing' : 'Below passing'}
-              {standing ? ` · ≈ ${standing}` : ''}
+      {calculated && (
+        <div className="card p-5 flex items-center justify-between bg-gradient-to-br from-brand-50 to-white dark:from-brand-500/10 dark:to-transparent animate-fade-in-up">
+          <div>
+            <p className="text-sm text-slate-600 dark:text-slate-300">Semestral GWA</p>
+            <p className="text-4xl font-bold font-display text-slate-900 dark:text-slate-100 tabular-nums mt-1">
+              {gwa != null ? gwa.toFixed(4) : '—'}
             </p>
-          )}
+            {gwa != null && (
+              <p className={`text-xs mt-1 font-medium ${gwa <= PASSING_MAX ? 'text-brand-700 dark:text-brand-300' : 'text-red-600 dark:text-red-400'}`}>
+                {gwa <= PASSING_MAX ? 'Passing standing' : 'Below passing'}
+                {standing ? ` · ≈ ${standing}` : ''}
+              </p>
+            )}
+            {gwa == null && (
+              <p className="text-xs mt-1 text-slate-500 dark:text-slate-400">Enter grades above to compute.</p>
+            )}
+          </div>
+          <div className="text-right">
+            <p className="text-2xl font-bold tabular-nums text-slate-700 dark:text-slate-200">{units}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">total units</p>
+          </div>
         </div>
-        <div className="text-right">
-          <p className="text-2xl font-bold tabular-nums text-slate-700 dark:text-slate-200">{units}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">total units</p>
-        </div>
-      </div>
+      )}
     </div>
   )
 }
