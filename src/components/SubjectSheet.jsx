@@ -1,7 +1,8 @@
 import { Dialog } from './Dialog'
 import { Icon } from './Icon'
-import { StopMark } from './StopMark'
-import { PICKABLE, isDone, termLabel } from '../lib/status'
+import { Stamp } from './Stamp'
+import { StatusMark } from './StatusMark'
+import { PICKABLE, STATUS, cssColor, isDone, termLabel } from '../lib/status'
 import { POINT_GRADES, PASSING_MAX } from '../lib/grades'
 import { useCurriculum } from '../views/CurriculumContext'
 
@@ -14,7 +15,7 @@ function LinkedSubjects({ title, empty, subjects, onOpen, statusOf }) {
           {subjects.map(s => (
             <li key={s.id}>
               <button onClick={() => onOpen(s.id)} className="w-full flex items-center gap-3 px-2 py-2 rounded text-left hover:bg-sunken">
-                <StopMark status={statusOf(s.id)} />
+                <StatusMark status={statusOf(s.id)} />
                 <span className="min-w-0 truncate"><strong>{s.code}</strong> <span className="text-muted">{s.title}</span></span>
               </button>
             </li>
@@ -48,11 +49,16 @@ export function SubjectSheet({ subjectId, onClose }) {
       <div className="p-6 space-y-7">
         <header>
           <div className="flex items-start justify-between gap-4">
-            <h2 className="font-sign text-3xl leading-none">{subject.code}</h2>
+            <h2 className="font-form text-5xl leading-none text-print">{subject.code}</h2>
             <button onClick={onClose} aria-label="Close" className="-m-2 p-2 rounded text-muted hover:text-ink hover:bg-sunken"><Icon name="x" /></button>
           </div>
           <p className="text-lg leading-snug mt-3">{subject.title}</p>
           <p className="text-muted mt-1">{subject.units} units. Recommended in {termLabel(subject.year_level, subject.semester).toLowerCase()}.</p>
+          {status && (
+            <div className="mt-4 h-14 flex items-center" style={{ color: cssColor(status) }}>
+              <Stamp key={`${status}${grade}`} tilt={-5} className="text-4xl border-4">{STATUS[status].label}{grade ? ` ${grade.toFixed(2)}` : ''}</Stamp>
+            </div>
+          )}
           {missing.length > 0 && !status && (
             <p className="mt-3 font-bold text-incomplete">Pass {missing.map(s => s.code).join(' and ')} first.</p>
           )}
@@ -64,7 +70,7 @@ export function SubjectSheet({ subjectId, onClose }) {
             {PICKABLE.map(o => (
               <button key={o.value} aria-pressed={status === o.value} onClick={() => status !== o.value && changeStatus(subjectId, o.value)}
                 className={`flex items-center gap-2.5 px-3 py-2.5 rounded border text-left transition-colors ${status === o.value ? 'border-ink bg-sunken font-bold ring-1 ring-ink' : 'border-line hover:border-ink'}`}>
-                <StopMark status={o.value || 'locked'} /> {o.label}
+                <StatusMark status={o.value || 'locked'} /> {o.label}
               </button>
             ))}
           </div>

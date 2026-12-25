@@ -1,5 +1,5 @@
-@import '@fontsource/bungee/latin-400.css';
-@import '@fontsource-variable/overpass/index.css';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/reenie-beanie/latin-400.css';
 
 @tailwind base;
 @tailwind components;
@@ -8,61 +8,76 @@
 @layer base {
   :root {
     color-scheme: light;
-    --ground: 221 227 232;
-    --surface: 246 248 250;
-    --sunken: 232 237 241;
-    --line: 188 198 208;
-    --ink: 20 26 58;
-    --muted: 78 87 116;
-    --route: 34 54 184;
-    --on-route: 255 255 255;
-    --sign: 255 199 31;
-    --on-sign: 20 26 58;
-    --passed: 9 118 82;
-    --enrolled: 34 54 184;
-    --waived: 124 58 150;
-    --incomplete: 178 84 8;
-    --failed: 200 34 26;
-    --night: 24 36 128;
+    --ground: 243 214 218;
+    --folder: 228 187 193;
+    --surface: 255 254 253;
+    --sunken: 250 235 236;
+    --line: 216 178 184;
+    --ink: 33 28 52;
+    --muted: 100 72 88;
+    --print: 122 18 34;
+    --pen: 30 58 184;
+    --on-pen: 255 255 255;
+    --mark: 255 229 61;
+    --on-mark: 33 28 52;
+    --passed: 12 104 62;
+    --enrolled: 30 58 184;
+    --waived: 116 48 150;
+    --incomplete: 166 76 6;
+    --failed: 198 20 30;
+    --copy-yellow: 250 233 150;
+    --copy-blue: 183 208 238;
   }
 
+  /* Dark is the carbon sheet between the copies. */
   .dark {
     color-scheme: dark;
-    --ground: 12 16 42;
-    --surface: 21 27 64;
-    --sunken: 31 39 84;
-    --line: 58 68 122;
-    --ink: 236 240 250;
-    --muted: 167 177 212;
-    --route: 142 164 255;
-    --on-route: 12 16 42;
-    --sign: 255 199 31;
-    --on-sign: 20 26 58;
-    --passed: 74 205 153;
-    --enrolled: 142 164 255;
-    --waived: 211 152 236;
-    --incomplete: 255 160 82;
-    --failed: 255 124 112;
-    --night: 17 24 84;
+    --ground: 19 18 36;
+    --folder: 12 11 25;
+    --surface: 33 31 58;
+    --sunken: 46 43 78;
+    --line: 78 72 116;
+    --ink: 244 238 244;
+    --muted: 190 178 204;
+    --print: 255 170 182;
+    --pen: 152 178 255;
+    --on-pen: 19 18 36;
+    --mark: 255 229 61;
+    --on-mark: 33 28 52;
+    --passed: 102 214 156;
+    --enrolled: 152 178 255;
+    --waived: 218 160 244;
+    --incomplete: 255 170 96;
+    --failed: 255 126 126;
+    --copy-yellow: 104 92 44;
+    --copy-blue: 48 66 116;
   }
 
   html { -webkit-font-smoothing: antialiased; scrollbar-color: rgb(var(--line)) transparent; }
   body { @apply bg-ground text-ink font-sans text-base; }
 
-  :focus-visible { outline: 3px solid rgb(var(--route)); outline-offset: 2px; }
-  .on-night :focus-visible { outline-color: rgb(var(--sign)); }
-  ::selection { background: rgb(var(--sign)); color: rgb(var(--on-sign)); }
+  :focus-visible { outline: 3px solid rgb(var(--pen)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--mark)); color: rgb(var(--on-mark)); }
 }
 
 @layer components {
-  .panel { @apply bg-surface border border-line rounded-board; }
+  /* Condensed, heavy Archivo: the printed parts of the form. */
+  .font-form { font-family: 'Archivo Variable', Arial, sans-serif; font-stretch: 70%; font-weight: 800; }
 
-  /* Bungee only comes in capitals, so headings stay short. */
-  .title { @apply font-sign text-2xl sm:text-3xl leading-tight; text-wrap: balance; }
+  .panel { @apply bg-surface border border-line rounded-sheet; }
+  /* A white original with its yellow and blue copies showing underneath. */
+  .copies {
+    box-shadow:
+      5px 5px 0 -1px rgb(var(--copy-yellow)), 5px 5px 0 0 rgb(var(--line)),
+      10px 10px 0 -1px rgb(var(--copy-blue)), 10px 10px 0 0 rgb(var(--line));
+  }
+
+  .title { @apply font-form text-4xl sm:text-5xl leading-none text-print; text-wrap: balance; }
   .subtitle { @apply font-bold text-lg leading-snug; }
 
+  /* Whatever the student fills in is in ballpoint. */
   .field {
-    @apply w-full bg-surface border border-muted/60 rounded px-3 py-2 text-ink
+    @apply w-full bg-surface border border-muted/60 rounded px-3 py-2 text-pen
            placeholder:text-muted hover:border-ink transition-colors;
   }
 
@@ -70,19 +85,16 @@
     @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 font-bold leading-none
            whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none;
   }
-  .btn-main  { @apply btn bg-route text-on-route hover:bg-ink hover:text-surface; }
-  .btn-sign  { @apply btn bg-sign text-on-sign hover:bg-ink hover:text-surface; }
+  .btn-main  { @apply btn bg-pen text-on-pen hover:bg-ink hover:text-surface; }
   .btn-plain { @apply btn border border-muted/60 text-ink hover:border-ink hover:bg-sunken; }
-  .link      { @apply font-bold text-route underline underline-offset-4 decoration-2 decoration-route/30 hover:decoration-route; }
+  .link      { @apply font-bold text-pen underline underline-offset-4 decoration-2 decoration-pen/30 hover:decoration-pen; }
 
-  /* A painted route board: thick keyline set in from the edge. */
-  .board {
-    @apply relative bg-sign text-on-sign rounded-board;
+  /* Rubber stamp. The #stamp-ink filter (see Stamp.jsx) eats into the edges. */
+  .stamp {
+    @apply font-form inline-block uppercase leading-none border-[3px] rounded px-2 pt-1.5 pb-1 whitespace-nowrap;
+    filter: url(#stamp-ink);
   }
-  .board::after {
-    content: ''; position: absolute; inset: 5px; pointer-events: none;
-    border: 2px solid rgb(var(--on-sign)); border-radius: 6px;
-  }
+  .perforated { background-image: radial-gradient(circle at 6px 0, rgb(var(--ground)) 3.5px, transparent 4px); background-size: 12px 8px; background-repeat: repeat-x; }
 }
 
 .react-flow__attribution { display: none; }
@@ -97,6 +109,7 @@
 
 @media print {
   .no-print { display: none !important; }
-  :root, .dark { --ground: 255 255 255; --surface: 255 255 255; --ink: 0 0 0; --muted: 60 60 60; --line: 150 150 150; }
+  :root, .dark { --ground: 255 255 255; --surface: 255 255 255; --ink: 0 0 0; --print: 0 0 0; --pen: 0 0 0; --muted: 60 60 60; --line: 150 150 150; }
+  .copies { box-shadow: none; }
   .print-keep { break-inside: avoid; }
 }

@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
-import { motion } from 'motion/react'
 import { supabase } from '../lib/supabaseClient'
 import StudyPlanUpload from '../components/StudyPlanUpload'
 import { Brand } from '../components/Brand'
-import { Jeepney } from '../components/Jeepney'
+import { Stamp } from '../components/Stamp'
 
 const REASONS = [
   ['shifted', 'Shifted from another program'],
@@ -63,14 +62,13 @@ export default function OnboardingPage({ userId, onComplete }) {
   }
 
   const program = programs.find(p => p.id === programId)
-  const firstName = name.trim().split(/\s+/)[0]
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      <main className="p-6 sm:p-10">
+      <main className="bg-surface p-6 sm:p-10">
         <Brand />
         <div className="max-w-md mx-auto py-10">
-          <h1 className="title">Paint your sign</h1>
+          <h1 className="title">Fill in your card</h1>
           <p className="text-muted mt-2">This tells us which curriculum to load.</p>
           <form onSubmit={handleSubmit} className="space-y-5 mt-7">
             <div>
@@ -101,16 +99,17 @@ export default function OnboardingPage({ userId, onComplete }) {
         </div>
       </main>
 
-      <aside className="hidden lg:flex bg-night flex-col justify-end overflow-hidden" aria-hidden="true">
-        <div className="px-10 pb-10">
-          <motion.div key={program?.code ?? 'none'} initial={{ rotateX: 70, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }}
-            style={{ transformPerspective: 700, transformOrigin: 'top' }} className="board px-8 py-9 text-center max-w-lg mx-auto">
-            <p className="font-sign text-6xl leading-none break-words">{program?.code ?? '?'}</p>
-            <p className="font-bold text-lg mt-3">{program?.name ?? 'Pick your program'}</p>
-          </motion.div>
+      <aside className="hidden lg:grid bg-folder border-l border-line place-items-center p-12" aria-hidden="true">
+        <div className="copies panel w-full max-w-lg relative -rotate-2">
+          <p className="font-form text-3xl text-print px-5 pt-4 pb-2 border-b-2 border-print">Student card</p>
+          {[['Name', name], ['Student number', studentNumber], ['Program', program?.name], ['Irregular because', REASONS.find(([v]) => v === reason)[1]]].map(([label, value]) => (
+            <div key={label} className="px-5 pt-2 pb-1 border-b border-line">
+              <span className="block text-sm text-print">{label}</span>
+              <span className="block font-hand text-4xl leading-[2.4rem] h-10 text-pen truncate">{value}</span>
+            </div>
+          ))}
+          <div className="h-28 grid place-items-center">{program && <Stamp key={program.id} className="text-passed text-5xl border-4">{program.code}</Stamp>}</div>
         </div>
-        <div className="w-[85%] max-w-xl mx-auto -mb-3"><Jeepney sign={(firstName || 'IRREG').slice(0, 11).toUpperCase()} moving={Boolean(program)} /></div>
-        <div className="h-20 bg-[#141a3a]" />
       </aside>
     </div>
   )

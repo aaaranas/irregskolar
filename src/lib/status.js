@@ -5,7 +5,7 @@ export const STATUS = {
   waived:     { label: 'Credited',      color: 'waived' },
   incomplete: { label: 'Incomplete',    color: 'incomplete' },
   failed:     { label: 'Failed',        color: 'failed' },
-  eligible:   { label: 'Available',     color: 'sign' },
+  eligible:   { label: 'Available',     color: 'mark' },
   locked:     { label: 'Not yet open',  color: 'muted' },
 }
 

@@ -25,7 +25,7 @@ export function FileDrop({ columns, example, parse, onRows }) {
   return (
     <div onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
       onDrop={e => { e.preventDefault(); setOver(false); handle(e.dataTransfer.files?.[0]) }}
-      className={`rounded-board border-2 border-dashed p-4 transition-colors ${over ? 'border-route bg-route/10' : 'border-muted/50'}`}>
+      className={`rounded-sheet border-2 border-dashed p-4 transition-colors ${over ? 'border-pen bg-pen/10' : 'border-muted/50'}`}>
       <input ref={input} type="file" hidden data-testid="grades-file" accept=".csv,.tsv,.txt,.pdf" onChange={e => { handle(e.target.files?.[0]); e.target.value = '' }} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <button onClick={() => input.current.click()} disabled={busy} className="btn-plain"><Icon name="upload" className="w-4 h-4" /> {busy ? 'Reading…' : 'Upload grades'}</button>

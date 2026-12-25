@@ -12,14 +12,14 @@ const newRow = (over = {}) => ({ id: ++_id, name: '', units: 3, grade: '', ...ov
 const rowFor = (s, grade = '') => newRow({ name: `${s.code}: ${s.title}`, units: s.units, grade })
 const TARGETS = [[1.2, 'Summa cum laude, 1.20'], [1.45, 'Magna cum laude, 1.45'], [1.75, 'Cum laude, 1.75'], [2, '2.00'], [2.5, '2.50']]
 
-/** 1.00 to 5.00 as a road, with the honors cut-offs as stops. */
+/** 1.00 to 5.00 as a scale, with the honors and passing cut-offs marked. */
 function GwaScale({ gwa }) {
   const x = g => ((g - 1) / 4) * 100
   return (
     <div className="relative h-20 mt-4" aria-hidden="true">
       <div className="absolute inset-x-0 top-8 h-3 rounded-full bg-sunken overflow-hidden">
         <div className="h-full bg-passed/40" style={{ width: `${x(3)}%` }} />
-        <div className="absolute inset-y-0 left-0 bg-sign" style={{ width: `${x(1.75)}%` }} />
+        <div className="absolute inset-y-0 left-0 bg-mark" style={{ width: `${x(1.75)}%` }} />
       </div>
       {[1, 1.75, 3, 5].map(g => (
         <span key={g} style={{ left: `${x(g)}%` }} className={`absolute top-[3.1rem] text-sm text-muted tabular-nums ${g === 1 ? '' : g === 5 ? '-translate-x-full' : '-translate-x-1/2'}`}>{g.toFixed(2)}</span>
@@ -98,7 +98,7 @@ export function GwaCalculator() {
           : result.gwa == null ? <p className="font-bold text-failed">Give at least one subject a grade and units first.</p> : (
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="panel p-6">
             <p className="font-bold">GWA over {result.units} units</p>
-            <p className="font-sign text-5xl leading-none mt-2 tabular-nums">{result.gwa.toFixed(4)}</p>
+            <p className="font-form text-5xl leading-none mt-2 tabular-nums">{result.gwa.toFixed(4)}</p>
             <p className={`mt-2 font-bold ${result.gwa <= PASSING_MAX ? 'text-passed' : 'text-failed'}`}>{standing || (result.gwa <= PASSING_MAX ? 'Passing' : 'Below passing')}</p>
             <GwaScale gwa={result.gwa} />
             <div className="border-t border-line pt-5 mt-3 space-y-3">
@@ -110,7 +110,7 @@ export function GwaCalculator() {
                 <input type="number" min="1" value={unitsLeft} onChange={e => setUnitsLeft(e.target.value)} className="field w-20 px-2" />
               </label>
               {need && <p className="leading-snug">
-                {need.state === 'possible' && <>Average <strong className="font-sign text-2xl align-middle tabular-nums">{(Math.floor(need.needed * 100) / 100).toFixed(2)}</strong> or better from here.</>}
+                {need.state === 'possible' && <>Average <strong className="font-form text-2xl align-middle tabular-nums">{(Math.floor(need.needed * 100) / 100).toFixed(2)}</strong> or better from here.</>}
                 {need.state === 'secured' && <strong className="text-passed">Any passing grades from here will get you there.</strong>}
                 {need.state === 'impossible' && <strong className="text-failed">Out of reach, even with straight 1.00s.</strong>}
               </p>}

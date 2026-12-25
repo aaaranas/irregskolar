@@ -4,7 +4,7 @@ A curriculum tracker for irregular college students. Upload your program's study
 
 ## Features
 
-- **Route**: the whole curriculum as one road, with a jeepney parked at your completed units
+- **Checklist**: the whole curriculum on one sheet, marked like you'd do it by hand: passed is ticked, enrolled is circled, available is highlighted
 - **Available**: every subject you have the prerequisites for, ranked by how many others wait on it. Pick a load, or let it fill to 18 units
 - **Subjects**: mark statuses and final grades, one at a time or a whole term at once
 - **Plan**: a term-by-term plan to graduation, with a "What if I fail…" simulation. Copy or print it
@@ -21,7 +21,7 @@ A curriculum tracker for irregular college students. Upload your program's study
 | UI | React 18 + Vite |
 | Styling | Tailwind CSS, with colour tokens in `src/index.css` |
 | Motion | Motion (formerly Framer Motion) |
-| Type | Bungee and Overpass, self-hosted |
+| Type | Archivo and Reenie Beanie, self-hosted |
 | Backend / Auth | Supabase (Postgres + Auth + RLS) |
 | Graph | React Flow |
 | PDF parsing | pdf.js |

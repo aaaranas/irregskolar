@@ -5,13 +5,13 @@ import { useStudentCurriculum } from '../hooks/useStudentCurriculum'
 import { useToast } from '../components/Toast'
 import { Brand } from '../components/Brand'
 import { Icon } from '../components/Icon'
-import { Jeepney, JeepLoader } from '../components/Jeepney'
+import { PaperLoader } from '../components/Stamp'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { SubjectSheet } from '../components/SubjectSheet'
 import { SubjectSearch } from '../components/SubjectSearch'
 import StudyPlanUpload from '../components/StudyPlanUpload'
 import { CurriculumContext } from '../views/CurriculumContext'
-import { RouteView } from '../views/RouteView'
+import { ChecklistView } from '../views/ChecklistView'
 import { AvailableView } from '../views/AvailableView'
 import { SubjectsView } from '../views/SubjectsView'
 import { PlanView } from '../views/PlanView'
@@ -23,7 +23,7 @@ import { isDone } from '../lib/status'
 const MapView = lazy(() => import('../views/MapView'))
 
 const NAV = [
-  { key: 'route',     label: 'Route',     icon: 'flag' },
+  { key: 'checklist', label: 'Checklist', icon: 'check' },
   { key: 'available', label: 'Available', icon: 'unlock' },
   { key: 'subjects',  label: 'Subjects',  icon: 'list' },
   { key: 'plan',      label: 'Plan',      icon: 'layers' },
@@ -42,7 +42,7 @@ export default function Dashboard() {
   const data = useStudentCurriculum(student?.id, student?.program_id)
   const { allSubjects, prerequisites, studentSubjects, eligible, progress, loading, error, updateSubjectStatus, setManyStatuses, refresh } = data
 
-  const [view, setView] = useState(() => viewFromHash() ?? 'route')
+  const [view, setView] = useState(() => viewFromHash() ?? 'checklist')
   const [focusTerm, setFocusTerm] = useState(null)
   const [openId, setOpenId] = useState(null)
   const [searching, setSearching] = useState(false)
@@ -55,7 +55,7 @@ export default function Dashboard() {
   }, [])
 
   useEffect(() => {
-    const onPop = () => { setView(viewFromHash() ?? 'route'); setFocusTerm(null) }
+    const onPop = () => { setView(viewFromHash() ?? 'checklist'); setFocusTerm(null) }
     const onKey = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpenId(null); setSearching(true) } }
     window.addEventListener('popstate', onPop)
     window.addEventListener('keydown', onKey)
@@ -116,7 +116,7 @@ export default function Dashboard() {
     return !error
   }
 
-  if (loading) return <JeepLoader>Loading your curriculum…</JeepLoader>
+  if (loading) return <PaperLoader>Loading your curriculum…</PaperLoader>
   if (error) {
     return (
       <div className="min-h-screen grid place-content-center gap-4 p-6 max-w-lg mx-auto">
@@ -133,15 +133,15 @@ export default function Dashboard() {
 
   return (
     <CurriculumContext.Provider value={context}>
-      <header className="no-print sticky top-0 z-40 bg-ground border-b border-line">
+      <header className="no-print sticky top-0 z-40 bg-folder border-b border-line">
         <div className="max-w-page mx-auto px-4 sm:px-8 flex items-center gap-6 h-16">
-          <Brand className="!text-base sm:!text-xl" />
-          <nav aria-label="Main" className="hidden lg:flex self-stretch ml-4">
+          <Brand className="!text-xl sm:!text-2xl" />
+          <nav aria-label="Main" className="hidden lg:flex self-end ml-4 gap-1">
             {NAV.map(n => (
               <button key={n.key} onClick={() => { setImporting(false); go(n.key) }} aria-current={view === n.key ? 'page' : undefined}
-                className={`relative px-3.5 font-bold transition-colors ${view === n.key ? '' : 'text-muted hover:text-ink'}`}>
-                {n.label}
-                {view === n.key && <motion.span layoutId="nav-mark" className="absolute inset-x-2 -bottom-px h-1.5 bg-route" />}
+                className={`relative px-4 h-11 font-bold transition-colors ${view === n.key ? '' : 'text-muted hover:text-ink'}`}>
+                {view === n.key && <motion.span layoutId="nav-mark" className="absolute inset-x-0 top-0 -bottom-px bg-ground border border-b-0 border-line rounded-t-lg" />}
+                <span className="relative">{n.label}</span>
               </button>
             ))}
           </nav>
@@ -162,14 +162,14 @@ export default function Dashboard() {
           </div>
         ) : empty && view !== 'grades' ? (
           <div className="max-w-xl mx-auto text-center py-10">
-            <div className="w-64 mx-auto border-b-4 border-ink mb-8"><Jeepney moving={false} /></div>
-            <h1 className="title">No route loaded yet</h1>
+            <div aria-hidden="true" className="copies panel w-40 h-48 mx-auto mb-12 -rotate-3 divide-y divide-line">{[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="h-8 px-3 flex items-center"><span className="w-3.5 h-3.5 border border-muted" /></div>)}</div>
+            <h1 className="title">No checklist yet</h1>
             <p className="text-lg mt-3">Upload the study-plan PDF for {existingProgram.name ?? 'your program'}. You can check every subject before anything is saved.</p>
             <button onClick={() => setImporting(true)} className="btn-main mt-6">Upload study plan</button>
           </div>
         ) : (
           <motion.div key={view} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
-            {view === 'route' && <RouteView student={student} go={go} />}
+            {view === 'checklist' && <ChecklistView student={student} go={go} />}
             {view === 'available' && <AvailableView />}
             {view === 'subjects' && <SubjectsView focusTerm={focusTerm} />}
             {view === 'plan' && <PlanView />}
@@ -183,7 +183,7 @@ export default function Dashboard() {
         {NAV.map(n => (
           <button key={n.key} onClick={() => { setImporting(false); go(n.key) }} aria-current={view === n.key ? 'page' : undefined}
             className={`relative flex flex-col items-center justify-center gap-1 text-xs font-bold ${view === n.key ? '' : 'text-muted'}`}>
-            {view === n.key && <motion.span layoutId="nav-mark-small" className="absolute inset-x-2 top-0 h-1.5 bg-route" />}
+            {view === n.key && <motion.span layoutId="nav-mark-small" className="absolute inset-x-2 top-0 h-1.5 bg-pen" />}
             <Icon name={n.icon} /> {n.label}
           </button>
         ))}

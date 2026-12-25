@@ -61,7 +61,7 @@ export function GradeCalculator() {
           : result.pct == null ? <p className="font-bold text-failed">Give at least one component a weight and a score first.</p> : (
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="panel p-6">
             <p className="font-bold">{result.left > 0 ? `So far, over ${result.weight}% of the grade` : 'Final grade'}</p>
-            <p className="font-sign text-5xl leading-none mt-2 tabular-nums">{result.point.toFixed(2)}</p>
+            <p className="font-form text-5xl leading-none mt-2 tabular-nums">{result.point.toFixed(2)}</p>
             <p className="mt-2"><strong className={result.point <= PASSING_MAX ? 'text-passed' : 'text-failed'}>{gradeRemark(result.point)}</strong>, {result.pct.toFixed(2)}%</p>
             {result.needed != null && result.left > 0 && (
               <p className="border-t border-line pt-4 mt-4">

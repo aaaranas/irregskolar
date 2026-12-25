@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Dialog } from './Dialog'
-import { StopMark } from './StopMark'
+import { StatusMark } from './StatusMark'
 import { termShort } from '../lib/status'
 import { useCurriculum } from '../views/CurriculumContext'
 
@@ -33,7 +33,7 @@ export function SubjectSearch({ onClose, onPick }) {
         {results.map((s, i) => (
           <li key={s.id} id={`found-${i}`} role="option" aria-selected={i === active} onClick={() => onPick(s.id)} onMouseMove={() => setActive(i)}
             className={`flex items-center gap-3 px-3 py-2.5 rounded cursor-pointer ${i === active ? 'bg-sunken' : ''}`}>
-            <StopMark status={statusOf(s.id)} />
+            <StatusMark status={statusOf(s.id)} />
             <span className="flex-1 min-w-0 truncate"><strong>{s.code}</strong> <span className="text-muted">{s.title}</span></span>
             <span className="text-muted tabular-nums">{termShort(s.year_level, s.semester)}</span>
           </li>

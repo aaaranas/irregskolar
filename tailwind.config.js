@@ -10,30 +10,31 @@ export default {
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
-      ground: v('ground'),     // stainless steel page
-      surface: v('surface'),   // panels
-      sunken: v('sunken'),     // wells, inputs, hovers
-      line: v('line'),         // rules and borders
+      ground: v('ground'),     // the pink student's copy
+      folder: v('folder'),     // header, behind the divider tabs
+      surface: v('surface'),   // white original: sheets and cards
+      sunken: v('sunken'),     // hovers and wells
+      line: v('line'),         // printed rules
       ink: v('ink'),
       muted: v('muted'),
-      route: v('route'),       // links, selection, primary actions
-      'on-route': v('on-route'),
-      sign: v('sign'),         // painted yellow: "you can take this"
-      'on-sign': v('on-sign'),
+      print: v('print'),       // maroon form ink: headings and heavy rules
+      pen: v('pen'),           // ballpoint blue: links, actions, anything the student fills in
+      'on-pen': v('on-pen'),
+      mark: v('mark'),         // highlighter: "you can take this"
+      'on-mark': v('on-mark'),
       passed: v('passed'),
       enrolled: v('enrolled'),
       waived: v('waived'),
       incomplete: v('incomplete'),
       failed: v('failed'),
-      night: v('night'),       // the blue scene behind the jeepney, same in both themes
     },
     fontFamily: {
-      sans: ['"Overpass Variable"', 'Overpass', 'system-ui', 'sans-serif'],
-      sign: ['Bungee', '"Overpass Variable"', 'Impact', 'sans-serif'],
+      sans: ['"Archivo Variable"', 'Archivo', 'Arial', 'sans-serif'],
+      hand: ['"Reenie Beanie"', 'cursive'],
     },
     extend: {
-      borderRadius: { DEFAULT: '4px', board: '10px' },
-      maxWidth: { page: '76rem' },
+      borderRadius: { DEFAULT: '2px', sheet: '3px' },
+      maxWidth: { page: '84rem' },
     },
   },
   plugins: [],

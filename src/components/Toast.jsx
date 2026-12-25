@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, useRef } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { StopMark } from './StopMark'
+import { StatusMark } from './StatusMark'
 
 const ToastContext = createContext(() => {})
 
@@ -25,8 +25,8 @@ export function ToastProvider({ children }) {
           {toasts.map(t => (
             <motion.button layout key={t.id} onClick={() => dismiss(t.id)} title="Dismiss"
               initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0, scale: 0.96 }}
-              className="text-left flex items-start gap-3 bg-ink text-surface rounded-board px-4 py-3">
-              <StopMark status={t.type === 'error' ? 'failed' : 'passed'} className="mt-0.5" />
+              className="text-left flex items-start gap-3 bg-ink text-surface rounded-sheet px-4 py-3">
+              <StatusMark status={t.type === 'error' ? 'failed' : 'passed'} className="mt-0.5" />
               <span className="flex-1 leading-snug">{t.message}</span>
             </motion.button>
           ))}

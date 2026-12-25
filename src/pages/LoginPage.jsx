@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '../hooks/useAuth'
 import { Brand } from '../components/Brand'
-import { RoutePoster } from '../components/RoutePoster'
+import { MarkedUpSheet } from '../components/MarkedUpSheet'
 import { ThemeToggle } from '../components/ThemeToggle'
 
 export default function LoginPage() {
@@ -27,7 +27,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-[minmax(24rem,2fr)_3fr] grid-rows-[1fr_auto] lg:grid-rows-1">
-      <main className="flex flex-col p-6 sm:p-10">
+      <main className="bg-surface flex flex-col p-6 sm:p-10">
         <div className="flex items-center justify-between">
           <Brand />
           <ThemeToggle className="w-10 h-10 rounded text-muted hover:text-ink hover:bg-sunken" />
@@ -72,7 +72,13 @@ export default function LoginPage() {
           </p>
         </div>
       </main>
-      <RoutePoster />
+      <section className="bg-folder border-t lg:border-t-0 lg:border-l border-line overflow-hidden flex flex-col justify-center gap-12 px-6 py-12 sm:px-12 xl:px-20">
+        <div>
+          <h2 className="font-form text-5xl xl:text-6xl leading-[0.95] text-print max-w-[13ch]">Your checklist, already marked</h2>
+          <p className="mt-4 text-lg max-w-[46ch]">Tick off what you've passed. IrregSkolar highlights what you can enroll in next and counts the terms you have left.</p>
+        </div>
+        <MarkedUpSheet />
+      </section>
     </div>
   )
 }

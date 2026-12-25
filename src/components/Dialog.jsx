@@ -43,8 +43,8 @@ export function Dialog({ label, onClose, side = 'sheet', children }) {
       <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}
         initial={away} animate={{ x: 0, y: 0, opacity: 1 }} exit={away} transition={{ type: 'spring', stiffness: 380, damping: 38 }}
         className={`absolute bg-surface overflow-y-auto outline-none ${sheet
-          ? 'inset-x-0 bottom-0 max-h-[88vh] rounded-t-board sm:rounded-none sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[27rem] sm:max-h-none'
-          : 'left-1/2 -ml-[min(18rem,calc(50vw-1rem))] top-[10vh] w-[min(36rem,calc(100vw-2rem))] max-h-[75vh] rounded-board'}`}>
+          ? 'inset-x-0 bottom-0 max-h-[88vh] rounded-t-sheet sm:rounded-none sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[27rem] sm:max-h-none'
+          : 'left-1/2 -ml-[min(18rem,calc(50vw-1rem))] top-[10vh] w-[min(36rem,calc(100vw-2rem))] max-h-[75vh] rounded-sheet'}`}>
         {children}
       </motion.div>
     </div>
