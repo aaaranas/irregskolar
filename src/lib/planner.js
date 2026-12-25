@@ -132,3 +132,36 @@ export function generatePlan(
     termsToFinish: terms.length,
   }
 }
+
+/**
+ * What happens to the plan if one of next term's subjects is failed.
+ * Next term runs as planned, the failed subject goes back in the pool, and the rest is replanned.
+ *
+ * @returns {{ termsToFinish: number, extraTerms: number, delayed: Array<{ subject, from: number, to: number }> }}
+ */
+export function simulateFailure(allSubjects, prerequisites, studentSubjects, failedId, options) {
+  const base = generatePlan(allSubjects, prerequisites, studentSubjects, options)
+  const first = base.terms[0]?.subjects ?? []
+  const firstIds = new Set(first.map(s => s.id))
+  const after = [
+    ...studentSubjects.filter(ss => !firstIds.has(ss.subject_id)),
+    ...first.map(s => ({ subject_id: s.id, status: s.id === failedId ? 'failed' : 'passed' })),
+  ]
+  const rest = generatePlan(allSubjects, prerequisites, after, options)
+
+  const termOf = new Map(base.terms.flatMap(t => t.subjects.map(s => [s.id, t.index])))
+  const delayed = rest.terms.flatMap(t => t.subjects.map(subject => ({
+    subject, from: termOf.get(subject.id), to: t.index + 1,
+  }))).filter(d => d.from && d.to > d.from)
+
+  const termsToFinish = 1 + rest.termsToFinish
+  return { termsToFinish, extraTerms: termsToFinish - base.termsToFinish, delayed }
+}
+
+/** Plain-text version of a plan, for pasting into a chat with an adviser. */
+export function planToText(plan) {
+  return plan.terms.map(t =>
+    [`${t.index === 1 ? 'Next term' : `Term ${t.index}`} (${t.units} units)`,
+      ...t.subjects.map(s => `- ${s.code}: ${s.title} (${s.units}u)`)].join('\n')
+  ).join('\n\n')
+}

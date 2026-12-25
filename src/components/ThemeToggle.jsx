@@ -19,7 +19,7 @@ export function ThemeToggle({ className = '' }) {
       aria-label="Toggle dark mode"
       className={`grid place-items-center transition-colors ${className}`}
     >
-      <Icon name={dark ? 'sun' : 'moon'} className="w-[18px] h-[18px]" />
+      <Icon name={dark ? 'sun' : 'moon'} className="w-5 h-5" />
     </button>
   )
 }

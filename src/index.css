@@ -1,93 +1,102 @@
+@import '@fontsource/bungee/latin-400.css';
+@import '@fontsource-variable/overpass/index.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
+  :root {
+    color-scheme: light;
+    --ground: 221 227 232;
+    --surface: 246 248 250;
+    --sunken: 232 237 241;
+    --line: 188 198 208;
+    --ink: 20 26 58;
+    --muted: 78 87 116;
+    --route: 34 54 184;
+    --on-route: 255 255 255;
+    --sign: 255 199 31;
+    --on-sign: 20 26 58;
+    --passed: 9 118 82;
+    --enrolled: 34 54 184;
+    --waived: 124 58 150;
+    --incomplete: 178 84 8;
+    --failed: 200 34 26;
+    --night: 24 36 128;
   }
 
-  body {
-    @apply text-slate-900;
-    background-color: #eaeeec;
-    background-image:
-      radial-gradient(48rem 48rem at 100% -8%, rgba(33, 106, 78, 0.05), transparent 60%),
-      radial-gradient(40rem 40rem at -10% 0%, rgba(227, 163, 40, 0.035), transparent 55%);
-    background-attachment: fixed;
+  .dark {
+    color-scheme: dark;
+    --ground: 12 16 42;
+    --surface: 21 27 64;
+    --sunken: 31 39 84;
+    --line: 58 68 122;
+    --ink: 236 240 250;
+    --muted: 167 177 212;
+    --route: 142 164 255;
+    --on-route: 12 16 42;
+    --sign: 255 199 31;
+    --on-sign: 20 26 58;
+    --passed: 74 205 153;
+    --enrolled: 142 164 255;
+    --waived: 211 152 236;
+    --incomplete: 255 160 82;
+    --failed: 255 124 112;
+    --night: 17 24 84;
   }
 
-  .dark body {
-    @apply text-slate-200;
-    background-color: #0b1310;
-    background-image:
-      radial-gradient(48rem 48rem at 100% -8%, rgba(52, 211, 153, 0.08), transparent 60%),
-      radial-gradient(40rem 40rem at -10% 0%, rgba(227, 163, 40, 0.05), transparent 55%);
-  }
+  html { -webkit-font-smoothing: antialiased; scrollbar-color: rgb(var(--line)) transparent; }
+  body { @apply bg-ground text-ink font-sans text-base; }
 
-  h1, h2 {
-    font-family: 'Space Grotesk', Inter, ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.02em;
-  }
+  :focus-visible { outline: 3px solid rgb(var(--route)); outline-offset: 2px; }
+  .on-night :focus-visible { outline-color: rgb(var(--sign)); }
+  ::selection { background: rgb(var(--sign)); color: rgb(var(--on-sign)); }
 }
 
 @layer components {
-  /* Reusable surfaces & controls */
-  .card {
-    @apply bg-white rounded-2xl shadow-card;
-    box-shadow: 0 0 0 1px rgb(16 24 40 / 0.05), 0 1px 3px 0 rgb(16 24 40 / 0.05);
-  }
-  .dark .card {
-    @apply bg-slate-900;
-    background-color: #121b18;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px 0 rgb(0 0 0 / 0.4);
+  .panel { @apply bg-surface border border-line rounded-board; }
+
+  /* Bungee only comes in capitals, so headings stay short. */
+  .title { @apply font-sign text-2xl sm:text-3xl leading-tight; text-wrap: balance; }
+  .subtitle { @apply font-bold text-lg leading-snug; }
+
+  .field {
+    @apply w-full bg-surface border border-muted/60 rounded px-3 py-2 text-ink
+           placeholder:text-muted hover:border-ink transition-colors;
   }
 
-  .input {
-    @apply w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-800
-           placeholder-slate-400 transition-all
-           focus:outline-none focus:ring-4 focus:ring-brand-500/15 focus:border-brand-500;
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 font-bold leading-none
+           whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none;
   }
-  .dark .input {
-    @apply bg-slate-800/60 border-slate-700 text-slate-100 placeholder-slate-500;
-  }
+  .btn-main  { @apply btn bg-route text-on-route hover:bg-ink hover:text-surface; }
+  .btn-sign  { @apply btn bg-sign text-on-sign hover:bg-ink hover:text-surface; }
+  .btn-plain { @apply btn border border-muted/60 text-ink hover:border-ink hover:bg-sunken; }
+  .link      { @apply font-bold text-route underline underline-offset-4 decoration-2 decoration-route/30 hover:decoration-route; }
 
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-brand-700 text-white font-medium
-           rounded-xl px-4 py-2.5 text-sm shadow-soft transition-all
-           hover:bg-brand-800 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  /* A painted route board: thick keyline set in from the edge. */
+  .board {
+    @apply relative bg-sign text-on-sign rounded-board;
   }
-  .dark .btn-primary { @apply bg-brand-600 hover:bg-brand-500; }
-
-  .btn-gold {
-    @apply inline-flex items-center justify-center gap-2 bg-gold-400 text-gold-900 font-semibold
-           rounded-xl px-4 py-2.5 text-sm shadow-soft transition-all
-           hover:bg-gold-300 active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none;
+  .board::after {
+    content: ''; position: absolute; inset: 5px; pointer-events: none;
+    border: 2px solid rgb(var(--on-sign)); border-radius: 6px;
   }
-
-  .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 text-slate-600 font-medium
-           rounded-xl px-4 py-2.5 text-sm border border-slate-200 bg-white transition-colors
-           hover:bg-slate-50 disabled:opacity-50;
-  }
-  .dark .btn-ghost { @apply bg-slate-800/60 border-slate-700 text-slate-200 hover:bg-slate-800; }
-
-  /* Segmented control (tabs / filters) */
-  .segmented { @apply inline-flex gap-1 bg-slate-100/90 p-1 rounded-xl; }
-  .segmented-item { @apply px-3.5 py-1.5 text-sm font-medium rounded-lg transition-all whitespace-nowrap text-slate-500 hover:text-slate-700; }
-  .segmented-item-active { @apply bg-white text-brand-700 shadow-sm; }
-  .dark .segmented { @apply bg-slate-800/70; }
-  .dark .segmented-item { @apply text-slate-400 hover:text-slate-200; }
-  .dark .segmented-item-active { @apply bg-slate-700 text-brand-300; }
 }
 
-/* Thin, modern scrollbars */
-* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
-*::-webkit-scrollbar { width: 8px; height: 8px; }
-*::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-*::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-.dark *::-webkit-scrollbar-thumb { background: #334155; }
-.dark * { scrollbar-color: #334155 transparent; }
+.react-flow__attribution { display: none; }
+.react-flow__handle { opacity: 0; pointer-events: none; }
+.react-flow__controls { box-shadow: none !important; border: 1px solid rgb(var(--line)); border-radius: 4px; overflow: hidden; }
+.react-flow__controls-button { background: rgb(var(--surface)) !important; border-color: rgb(var(--line)) !important; fill: rgb(var(--ink)) !important; width: 34px !important; height: 34px !important; }
+.react-flow__edge-path { transition: stroke 0.2s, stroke-width 0.2s, opacity 0.2s; }
 
-.react-flow__renderer { border-radius: 0.75rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  :root, .dark { --ground: 255 255 255; --surface: 255 255 255; --ink: 0 0 0; --muted: 60 60 60; --line: 150 150 150; }
+  .print-keep { break-inside: avoid; }
+}

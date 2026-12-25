@@ -4,20 +4,24 @@ A curriculum tracker for irregular college students. Upload your program's study
 
 ## Features
 
-- **Eligibility engine** — computes which subjects you can enroll in based on your completed prerequisites
-- **Curriculum map** — interactive prerequisite graph (powered by React Flow) showing your progress at a glance
-- **Semester planner** — drag subjects into a custom enrollment plan
-- **GPA & grade calculators** — estimate your GPA and compute final grades
-- **PDF import** — parse a study-plan PDF and populate your curriculum automatically
-- **Dark mode** — full light/dark theme support
-- **Per-student data** — each student only sees their own records (Supabase RLS)
+- **Route**: the whole curriculum as one road, with a jeepney parked at your completed units
+- **Available**: every subject you have the prerequisites for, ranked by how many others wait on it. Pick a load, or let it fill to 18 units
+- **Subjects**: mark statuses and final grades, one at a time or a whole term at once
+- **Plan**: a term-by-term plan to graduation, with a "What if I fail…" simulation. Copy or print it
+- **Map**: the prerequisite graph. Pick a subject to trace what it needs and what it holds up
+- **Grades**: GWA and single-subject calculators. Upload grades as CSV, text or PDF, then see what average you need for a target GWA
+- **Study-plan import**: read a curriculum from its PDF and check it before saving
+- **Search**: Ctrl/Cmd + K finds any subject
+- Light and dark themes, reduced-motion support, and per-student data through Supabase RLS
 
 ## Tech Stack
 
 | Layer | Library |
 |---|---|
 | UI | React 18 + Vite |
-| Styling | Tailwind CSS |
+| Styling | Tailwind CSS, with colour tokens in `src/index.css` |
+| Motion | Motion (formerly Framer Motion) |
+| Type | Bungee and Overpass, self-hosted |
 | Backend / Auth | Supabase (Postgres + Auth + RLS) |
 | Graph | React Flow |
 | PDF parsing | pdf.js |
@@ -77,7 +81,7 @@ A subject is **available** to enroll in when:
 - all of its prerequisites have status `passed` or `waived`, **and**
 - it has not already been taken (`passed`, `enrolled`, or `waived`).
 
-Available subjects are ranked by how many additional subjects they will unlock, so you can see which courses have the highest downstream impact.
+Available subjects are ranked by how many unfinished subjects depend on them, directly or further down the line, so you can see which courses have the highest downstream impact.
 
 ## Scripts
 

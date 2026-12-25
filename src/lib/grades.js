@@ -54,3 +54,18 @@ export function gradeRemark(grade) {
   if (grade <= 4.0) return 'Conditional'
   return 'Failed'
 }
+
+/**
+ * Average needed on the remaining units to finish at `target`.
+ * @returns {{ needed: number, state: 'possible'|'secured'|'impossible' } | null}
+ */
+export function gradeNeeded(gwa, units, remainingUnits, target) {
+  if (gwa == null || !units || !(remainingUnits > 0)) return null
+  const needed = (target * (units + remainingUnits) - gwa * units) / remainingUnits
+  // Lower is better: below 1.00 cannot be earned, and 3.00 is already the lowest pass.
+  const state = needed < 1 ? 'impossible' : needed >= PASSING_MAX ? 'secured' : 'possible'
+  return { needed, state }
+}
+
+/** PE and NSTP carry units but are not counted in the GWA. */
+export const countsInGwa = code => !/^(PE|NSTP|CWTS|LTS|ROTC)\b/i.test(code.trim())

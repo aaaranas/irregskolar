@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { getEligibleSubjects, getProgressSummary } from '../lib/eligibility'
 
@@ -9,8 +9,6 @@ export function useStudentCurriculum(studentId, programId) {
   const [allSubjects,    setAllSubjects]    = useState([])
   const [prerequisites,  setPrerequisites]  = useState([])
   const [studentSubjects,setStudentSubjects]= useState([])
-  const [eligible,       setEligible]       = useState([])
-  const [progress,       setProgress]       = useState({})
   const [loading,        setLoading]        = useState(true)
   const [error,          setError]          = useState(null)
 
@@ -35,8 +33,6 @@ export function useStudentCurriculum(studentId, programId) {
       setAllSubjects(subjects    || [])
       setPrerequisites(prereqs   || [])
       setStudentSubjects(taken   || [])
-      setEligible(getEligibleSubjects(subjects || [], prereqs || [], taken || []))
-      setProgress(getProgressSummary(subjects || [], taken || []))
     } catch (err) {
       console.error('useStudentCurriculum error:', err)
       setError(err.message)
@@ -47,48 +43,41 @@ export function useStudentCurriculum(studentId, programId) {
 
   useEffect(() => { load() }, [load])
 
-  /**
-   * Update a single subject's status (e.g. mark as passed/failed).
-   */
-  const updateSubjectStatus = useCallback(async (subjectId, status, grade = null) => {
-    // An empty/null status means "clear this record" (subject not yet taken).
-    if (!status) {
-      const { error } = await supabase
-        .from('student_subjects')
-        .delete()
-        .eq('student_id', studentId)
-        .eq('subject_id', subjectId)
-      if (!error) await load()
-      return { error }
-    }
+  const eligible = useMemo(
+    () => getEligibleSubjects(allSubjects, prerequisites, studentSubjects),
+    [allSubjects, prerequisites, studentSubjects])
+  const progress = useMemo(() => getProgressSummary(allSubjects, studentSubjects), [allSubjects, studentSubjects])
 
-    const { error } = await supabase
-      .from('student_subjects')
-      .upsert({ student_id: studentId, subject_id: subjectId, status, grade })
-
-    if (!error) await load() // refresh after update
-    return { error }
-  }, [studentId, load])
+  const current = useRef(studentSubjects)
+  current.current = studentSubjects
 
   /**
-   * Set the same status for many subjects at once (e.g. "mark a whole semester
-   * as passed"). An empty/null status clears the records. One round-trip + one refresh.
+   * Show the change immediately, save it, and put the affected rows back if saving fails.
+   * An empty status clears the record. `grade` is only written when it is passed in.
    */
-  const setManyStatuses = useCallback(async (subjectIds, status) => {
+  const save = useCallback(async (subjectIds, status, grade) => {
     if (!studentId || subjectIds.length === 0) return { error: null }
+    const ids = new Set(subjectIds)
+    const before = current.current.filter(r => ids.has(r.subject_id))
+    const beforeById = new Map(before.map(r => [r.subject_id, r]))
+    const gradePatch = grade === undefined ? {} : { grade }
+    const next = status
+      ? subjectIds.map(subject_id => ({ ...beforeById.get(subject_id), student_id: studentId, subject_id, status, ...gradePatch }))
+      : []
+
+    setStudentSubjects(rows => [...rows.filter(r => !ids.has(r.subject_id)), ...next])
 
     const { error } = status
       ? await supabase.from('student_subjects').upsert(
-          subjectIds.map(subject_id => ({ student_id: studentId, subject_id, status }))
-        )
-      : await supabase.from('student_subjects')
-          .delete()
-          .eq('student_id', studentId)
-          .in('subject_id', subjectIds)
+          subjectIds.map(subject_id => ({ student_id: studentId, subject_id, status, ...gradePatch })))
+      : await supabase.from('student_subjects').delete().eq('student_id', studentId).in('subject_id', subjectIds)
 
-    if (!error) await load()
+    if (error) setStudentSubjects(rows => [...rows.filter(r => !ids.has(r.subject_id)), ...before])
     return { error }
-  }, [studentId, load])
+  }, [studentId])
+
+  const updateSubjectStatus = useCallback((id, status, grade = null) => save([id], status, grade), [save])
+  const setManyStatuses = useCallback((ids, status) => save(ids, status), [save])
 
   return {
     allSubjects,

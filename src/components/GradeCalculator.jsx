@@ -1,177 +1,79 @@
-import { useState, useMemo, useRef } from 'react'
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { FileDrop } from './FileDrop'
 import { Icon } from './Icon'
 import { percentToPoint, gradeRemark, PASSING_MAX } from '../lib/grades'
-import { parseGradeFile } from '../lib/gradeFileParser'
+import { parseComponentText } from '../lib/gradeFileParser'
 
 let _id = 0
 const newComp = (over = {}) => ({ id: ++_id, name: '', weight: '', score: '', ...over })
+const PASS_PERCENT = 60 // lowest band that maps to 3.00 in lib/grades.js
 
-/**
- * Per-subject grade calculator. Grade components can be uploaded from a CSV/text
- * file or entered manually; the weighted result is shown as a percentage and its
- * equivalent UP point grade.
- */
-export function GradeCalculator() {
-  const [subject, setSubject]       = useState('')
-  const [comps, setComps]           = useState([
-    newComp({ name: 'Quizzes' }),
-    newComp({ name: 'Exams' }),
-    newComp({ name: 'Final Exam' }),
-  ])
-  const [calculated, setCalc]       = useState(false)
-  const [uploadError, setUploadError] = useState('')
-  const fileRef = useRef(null)
-
-  const result = useMemo(() => {
-    let gradedWeight = 0
-    let weightedScore = 0
-    let totalWeight = 0
-    for (const c of comps) {
-      const w = Number(c.weight) || 0
-      totalWeight += w
-      const s = Number(c.score)
-      if (!w || c.score === '' || Number.isNaN(s)) continue
-      gradedWeight += w
-      weightedScore += w * s
-    }
-    if (gradedWeight === 0) return { pct: null, totalWeight }
-    const pct = weightedScore / gradedWeight
-    return { pct, point: percentToPoint(pct), totalWeight }
-  }, [comps])
-
-  const update = (id, patch) => { setComps(cs => cs.map(c => (c.id === id ? { ...c, ...patch } : c))); setCalc(false) }
-  const remove = id => { setComps(cs => cs.filter(c => c.id !== id)); setCalc(false) }
-  const add    = () => { setComps(cs => [...cs, newComp()]); setCalc(false) }
-
-  const weightOff = result.totalWeight > 0 && Math.round(result.totalWeight) !== 100
-
-  function handleFile(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploadError('')
-    const reader = new FileReader()
-    reader.onload = ev => {
-      try {
-        const parsed = parseGradeFile(ev.target.result)
-        if (parsed.length === 0) { setUploadError('No rows found — check that the file has component, weight, and score columns.'); return }
-        setComps(parsed.map(r => newComp(r)))
-        setCalc(false)
-      } catch {
-        setUploadError('Could not read file.')
-      }
-    }
-    reader.readAsText(file)
-    e.target.value = ''
+function compute(comps) {
+  let weight = 0, points = 0
+  for (const c of comps) {
+    const w = Number(c.weight) || 0
+    if (!w || c.score === '' || Number.isNaN(Number(c.score))) continue
+    weight += w; points += w * Number(c.score)
   }
+  if (!weight) return { pct: null }
+  const pct = points / weight
+  const left = 100 - weight
+  return { pct, point: percentToPoint(pct), weight, left, needed: left > 0 ? (PASS_PERCENT * 100 - points) / left : null }
+}
+
+/** One subject's grade from weighted components. */
+export function GradeCalculator() {
+  const [comps, setComps] = useState(() => ['Quizzes', 'Exams', 'Final exam'].map(name => newComp({ name })))
+  const [result, setResult] = useState(null)
+  const change = next => { setComps(next); setResult(null) }
+  const update = (id, patch) => change(cs => cs.map(c => (c.id === id ? { ...c, ...patch } : c)))
+  const total = comps.reduce((sum, c) => sum + (Number(c.weight) || 0), 0)
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-slate-600 dark:text-slate-300">
-        Enter your grade breakdown — each component's weight (%) and your numerical score (0–100).
-        We compute the weighted percentage and its equivalent UP point grade.
-      </p>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <input
-          value={subject}
-          onChange={e => setSubject(e.target.value)}
-          placeholder="Subject (optional, e.g. CMSC 123)"
-          aria-label="Subject name"
-          className="input sm:w-80"
-        />
-
-        {/* File upload */}
-        <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/plain,text/csv" className="hidden" onChange={handleFile} />
-        <button onClick={() => fileRef.current?.click()} className="btn-ghost py-2">
-          <Icon name="upload" className="w-4 h-4" /> Upload grades file
-        </button>
-      </div>
-
-      {/* Upload hint */}
-      <div className={`text-xs rounded-lg px-3 py-2 ${uploadError ? 'bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400' : 'bg-slate-50 text-slate-500 dark:bg-white/5 dark:text-slate-400'}`}>
-        {uploadError
-          ? uploadError
-          : 'Accepted: CSV or plain-text file with columns Component, Weight (%), Score (0–100).'}
-      </div>
-
-      {/* Components */}
-      <div className="card divide-y divide-slate-100 dark:divide-white/10">
-        <div className="hidden sm:flex items-center gap-3 px-4 py-2 text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          <span className="flex-1">Component</span>
-          <span className="w-24 text-center">Weight %</span>
-          <span className="w-24 text-center">Score</span>
-          <span className="w-6" />
-        </div>
-        {comps.map(c => (
-          <div key={c.id} className="flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-2.5">
-            <input
-              value={c.name}
-              onChange={e => update(c.id, { name: e.target.value })}
-              placeholder="e.g. Quizzes"
-              aria-label="Component name"
-              className="input flex-1 min-w-[8rem] py-2"
-            />
-            <input
-              type="number" min="0" max="100"
-              value={c.weight}
-              onChange={e => update(c.id, { weight: e.target.value })}
-              placeholder="30"
-              aria-label="Weight percent"
-              className="input w-24 py-2 text-center"
-            />
-            <input
-              type="number" min="0" max="100" step="0.01"
-              value={c.score}
-              onChange={e => update(c.id, { score: e.target.value })}
-              placeholder="—"
-              aria-label="Score"
-              className="input w-24 py-2 text-center"
-            />
-            <button onClick={() => remove(c.id)} aria-label="Remove component" className="w-6 h-6 grid place-items-center text-slate-400 hover:text-red-500 shrink-0">
-              <Icon name="x" className="w-4 h-4" />
-            </button>
+    <div className="grid lg:grid-cols-[1fr_22rem] gap-x-10 gap-y-8 items-start">
+      <div className="space-y-5">
+        <FileDrop columns="component, weight and score" example="Quizzes, 30, 85" parse={parseComponentText} onRows={rows => change(rows.map(newComp))} />
+        <div className="panel divide-y divide-line">
+          <div className="hidden sm:flex gap-3 px-4 py-2 font-bold" aria-hidden="true">
+            <span className="flex-1">Component</span><span className="w-24 shrink-0">Weight %</span><span className="w-24 shrink-0">Score %</span><span className="w-8 shrink-0" />
           </div>
-        ))}
-        <div className="flex items-center justify-between px-4 py-2.5">
-          <button onClick={add} className="text-sm text-brand-700 dark:text-brand-300 hover:text-brand-800 font-medium">+ Add component</button>
-          <span className={`text-xs font-medium ${weightOff ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
-            Total weight: {result.totalWeight || 0}%{weightOff ? ' (should be 100%)' : ''}
-          </span>
+          <AnimatePresence initial={false}>
+            {comps.map(c => (
+              <motion.div key={c.id} layout="position" exit={{ opacity: 0, x: -20 }} className="flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-2.5">
+                <input value={c.name} onChange={e => update(c.id, { name: e.target.value })} placeholder="Component" aria-label="Component" className="field basis-full sm:basis-auto sm:flex-1" />
+                <input type="number" min="0" max="100" value={c.weight} onChange={e => update(c.id, { weight: e.target.value })} placeholder="Weight" aria-label="Weight percent" className="field w-24 shrink-0 px-2" />
+                <input type="number" min="0" max="100" step="0.01" value={c.score} onChange={e => update(c.id, { score: e.target.value })} placeholder="Score" aria-label="Score percent" className="field w-24 shrink-0 px-2" />
+                <button onClick={() => change(cs => cs.filter(x => x.id !== c.id))} aria-label={`Remove ${c.name || 'row'}`} className="w-8 h-8 grid place-items-center rounded text-muted hover:text-failed hover:bg-sunken ml-auto"><Icon name="x" className="w-4 h-4" /></button>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+          <div className="px-4 py-3 flex justify-between gap-4">
+            <button onClick={() => change(cs => [...cs, newComp()])} className="link">Add a component</button>
+            <span className={total && Math.round(total) !== 100 ? 'font-bold text-incomplete' : 'text-muted'}>Weights add up to {total}%{total && Math.round(total) !== 100 ? ', not 100%' : ''}</span>
+          </div>
         </div>
+        <button onClick={() => setResult(compute(comps))} className="btn-main w-full sm:w-auto px-7 py-3.5">Calculate grade</button>
       </div>
 
-      {/* Calculate button */}
-      <button onClick={() => setCalc(true)} className="btn-primary w-full sm:w-auto">
-        <Icon name="calculator" className="w-4 h-4" /> Calculate Grade
-      </button>
-
-      {/* Result */}
-      {calculated && (
-        <div className="card p-5 flex items-center justify-between bg-gradient-to-br from-brand-50 to-white dark:from-brand-500/10 dark:to-transparent animate-fade-in-up">
-          <div>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              {subject ? `Grade for ${subject}` : 'Computed grade'}
-            </p>
-            <p className="text-4xl font-bold font-display text-slate-900 dark:text-slate-100 tabular-nums mt-1">
-              {result.pct != null ? `${result.pct.toFixed(2)}%` : '—'}
-            </p>
-            {result.pct != null && (
-              <p className={`text-xs mt-1 font-medium ${result.point <= PASSING_MAX ? 'text-brand-700 dark:text-brand-300' : 'text-red-600 dark:text-red-400'}`}>
-                {gradeRemark(result.point)}
+      <div aria-live="polite" className="lg:sticky lg:top-24">
+        {!result ? <p className="text-muted">Your grade shows here after you calculate. Leave a score blank if you don't have it yet.</p>
+          : result.pct == null ? <p className="font-bold text-failed">Give at least one component a weight and a score first.</p> : (
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="panel p-6">
+            <p className="font-bold">{result.left > 0 ? `So far, over ${result.weight}% of the grade` : 'Final grade'}</p>
+            <p className="font-sign text-5xl leading-none mt-2 tabular-nums">{result.point.toFixed(2)}</p>
+            <p className="mt-2"><strong className={result.point <= PASSING_MAX ? 'text-passed' : 'text-failed'}>{gradeRemark(result.point)}</strong>, {result.pct.toFixed(2)}%</p>
+            {result.needed != null && result.left > 0 && (
+              <p className="border-t border-line pt-4 mt-4">
+                {result.needed <= 0 ? <strong className="text-passed">You've already earned enough to pass.</strong>
+                  : result.needed > 100 ? <strong className="text-failed">Passing would take more than 100% on what's left.</strong>
+                  : <>You need <strong>{Math.ceil(result.needed)}%</strong> on the remaining {result.left}% to pass.</>}
               </p>
             )}
-            {result.pct == null && (
-              <p className="text-xs mt-1 text-slate-500 dark:text-slate-400">Enter scores above to compute.</p>
-            )}
-          </div>
-          <div className="text-right">
-            <p className="text-3xl font-bold font-display tabular-nums text-slate-700 dark:text-slate-200">
-              {result.point != null ? result.point.toFixed(2) : '—'}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">point grade</p>
-          </div>
-        </div>
-      )}
+            <p className="text-sm text-muted mt-4">Uses a common percentage scale with 60% as passing. Your instructor's may differ.</p>
+          </motion.div>
+        )}
+      </div>
     </div>
   )
 }

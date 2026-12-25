@@ -1,108 +1,121 @@
 /**
- * Parse a CSV / TSV / plain-text file into rows for the GPA or Grade calculator.
- *
- * GPA mode  — expects columns: subject/name, units, grade  (point grade 1.00–5.00)
- * Grade mode — expects columns: component/name, weight, score
- *
- * Column detection is done by fuzzy header matching. If no header row is found
- * the parser falls back to positional order (col0=name, col1=units/weight, col2=grade/score).
+ * Turns an uploaded grades file (CSV, TSV, plain text or a text-based PDF) into calculator rows.
+ * Everything it returns is shown in editable rows, so a wrong guess can be corrected.
  */
+import { POINT_GRADES, percentToPoint } from './grades.js'
 
-function splitRow(line) {
-  // Try comma first; fall back to tab, then pipe, then multiple spaces
-  if (line.includes(',')) return line.split(',').map(c => c.trim())
-  if (line.includes('\t')) return line.split('\t').map(c => c.trim())
-  if (line.includes('|')) return line.split('|').map(c => c.trim()).filter(Boolean)
-  return line.split(/\s{2,}/).map(c => c.trim()).filter(Boolean)
-}
+const CODE = /^([A-Za-z][A-Za-z.&/]{0,11}(?:\s[A-Za-z]{2,8})?\s?\d{1,3}(?:\.\d)?[A-Za-z]?)(?=\s|,|:|$)/
 
-function fuzzyIndex(headers, keywords) {
-  return headers.findIndex(h => keywords.some(k => h.toLowerCase().includes(k)))
-}
-
-/**
- * Parse file text for the GPA/GWA calculator.
- * @param {string} text
- * @returns {Array<{name:string, units:number, grade:string}>}
- */
-export function parseGpaFile(text) {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-  if (lines.length === 0) return []
-
-  const firstCols = splitRow(lines[0])
-  let nameIdx = 0, unitsIdx = 1, gradeIdx = 2
-  let dataStart = 0
-
-  // Detect header row
-  const lower = firstCols.map(c => c.toLowerCase())
-  const hasHeader = lower.some(c => /subject|course|name|title|code/.test(c))
-  if (hasHeader) {
-    nameIdx  = fuzzyIndex(lower, ['subject', 'course', 'name', 'title', 'code'])
-    unitsIdx = fuzzyIndex(lower, ['unit', 'credit', 'hrs', 'hours'])
-    gradeIdx = fuzzyIndex(lower, ['grade', 'mark', 'score', 'point'])
-    if (nameIdx  < 0) nameIdx  = 0
-    if (unitsIdx < 0) unitsIdx = 1
-    if (gradeIdx < 0) gradeIdx = 2
-    dataStart = 1
+/** Split a delimited line, respecting "quoted, cells". */
+function splitRow(line, delimiter) {
+  if (!delimiter) return line.split(/\s{2,}/).map(c => c.trim())
+  const cells = ['']
+  let quoted = false
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i]
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') { cells[cells.length - 1] += '"'; i++ } else quoted = !quoted
+    } else if (ch === delimiter && !quoted) cells.push('')
+    else cells[cells.length - 1] += ch
   }
+  return cells.map(c => c.trim())
+}
 
+const toLines = text => text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim())
+const findDelimiter = line => [',', '\t', ';', '|'].find(d => line.includes(d)) ?? null
+const number = cell => {
+  const m = String(cell ?? '').match(/-?\d+(?:\.\d+)?/)
+  return m ? Number(m[0]) : null
+}
+
+/** A point grade as the calculator stores it, or '' when the cell is not a usable grade (INC, DRP...). */
+function toPointGrade(cell) {
+  const n = number(cell)
+  if (n == null) return ''
+  if (POINT_GRADES.includes(n)) return String(n)
+  if (n > 5 && n <= 100) return String(percentToPoint(n))
+  return ''
+}
+
+/** Read a table using its header row; falls back to the first three columns in order. */
+function readTable(lines, columns) {
+  const delimiter = findDelimiter(lines[0])
+  const header = splitRow(lines[0], delimiter).map(c => c.toLowerCase())
+  const index = columns.map(words => header.findIndex(h => words.some(w => h.includes(w))))
+  const hasHeader = index.filter(i => i >= 0).length >= 2
+  const cols = hasHeader ? index : columns.map((_, i) => i)
+  return {
+    header: hasHeader ? header : null,
+    rows: lines.slice(hasHeader ? 1 : 0).map(l => {
+      const cells = splitRow(l, delimiter)
+      return { cells, picked: cols.map(i => (i >= 0 ? cells[i] ?? '' : '')) }
+    }),
+  }
+}
+
+/** Lines like "CMSC 11 Introduction to Computer Science 1.25 3.0", as copied out of a PDF. */
+function readLooseLines(lines) {
+  let gradeFirst = false
   const rows = []
-  for (let i = dataStart; i < lines.length; i++) {
-    const cols = splitRow(lines[i])
-    if (cols.length < 2) continue
-    const name  = cols[nameIdx]  ?? ''
-    const units = Number(cols[unitsIdx]) || 3
-    const rawGrade = (cols[gradeIdx] ?? '').replace(/[^0-9.]/g, '')
-    // Accept point grades 1.00–5.00 or percentage 60–100
-    let grade = ''
-    const num = parseFloat(rawGrade)
-    if (!Number.isNaN(num)) {
-      if (num >= 1 && num <= 5) grade = String(num)
-      else if (num > 5 && num <= 100) {
-        // Convert percentage to nearest UP point grade
-        const bands = [[96,1],[92,1.25],[88,1.5],[84,1.75],[80,2],[76,2.25],[72,2.5],[68,2.75],[60,3]]
-        const found = bands.find(([min]) => num >= min)
-        grade = found ? String(found[1]) : '5'
-      }
-    }
-    if (name) rows.push({ name, units, grade })
+  for (const raw of lines) {
+    const line = raw.trim()
+    const lower = line.toLowerCase()
+    if (lower.includes('unit') && lower.includes('grade')) { gradeFirst = lower.indexOf('grade') < lower.indexOf('unit'); continue }
+    const code = line.match(CODE)
+    if (!code) continue
+    const rest = line.slice(code[0].length).trim()
+    const tail = rest.match(/(?:^|\s)(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*$/)
+    if (!tail) continue
+    const nums = [Number(tail[1]), Number(tail[2])]
+    // A quarter-step or a percentage can only be the grade; otherwise trust the column order.
+    const looksGrade = nums.map(n => n % 1 !== 0 || n > 6)
+    const gi = looksGrade[0] !== looksGrade[1] ? (looksGrade[0] ? 0 : 1) : gradeFirst ? 0 : 1
+    const title = rest.slice(0, tail.index).trim()
+    rows.push({ name: title ? `${code[1]}: ${title}` : code[1], units: nums[1 - gi], grade: toPointGrade(nums[gi]) })
   }
   return rows
 }
 
-/**
- * Parse file text for the Grade (component) calculator.
- * @param {string} text
- * @returns {Array<{name:string, weight:string, score:string}>}
- */
-export function parseGradeFile(text) {
-  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean)
-  if (lines.length === 0) return []
-
-  const firstCols = splitRow(lines[0])
-  let nameIdx = 0, weightIdx = 1, scoreIdx = 2
-  let dataStart = 0
-
-  const lower = firstCols.map(c => c.toLowerCase())
-  const hasHeader = lower.some(c => /component|name|category|item/.test(c))
-  if (hasHeader) {
-    nameIdx   = fuzzyIndex(lower, ['component', 'name', 'category', 'item'])
-    weightIdx = fuzzyIndex(lower, ['weight', 'percent', '%'])
-    scoreIdx  = fuzzyIndex(lower, ['score', 'grade', 'mark', 'raw'])
-    if (nameIdx   < 0) nameIdx   = 0
-    if (weightIdx < 0) weightIdx = 1
-    if (scoreIdx  < 0) scoreIdx  = 2
-    dataStart = 1
+export function parseGpaText(text) {
+  const lines = toLines(text)
+  if (!lines.length) return []
+  if (findDelimiter(lines[0]) || /\S\s{2,}\S/.test(lines[0])) {
+    const { header, rows } = readTable(lines, [['code', 'subject', 'course', 'name', 'title'], ['unit', 'credit'], ['grade', 'mark', 'score', 'rating']])
+    const titleCol = header ? header.findIndex(h => h.includes('title') || h.includes('description')) : -1
+    const out = rows.map(({ cells, picked: [name, units, grade] }) => {
+      const title = titleCol >= 0 ? cells[titleCol] : ''
+      return { name: title && title !== name ? `${name}: ${title}` : name, units: number(units) ?? 3, grade: toPointGrade(grade) }
+    }).filter(r => /[a-z]/i.test(r.name) && !/^(total|gwa|gpa)\b/i.test(r.name))
+    if (out.some(r => r.grade)) return out
   }
+  return readLooseLines(lines)
+}
 
-  const rows = []
-  for (let i = dataStart; i < lines.length; i++) {
-    const cols = splitRow(lines[i])
-    if (cols.length < 2) continue
-    const name   = cols[nameIdx]   ?? ''
-    const weight = cols[weightIdx] ?? ''
-    const score  = cols[scoreIdx]  ?? ''
-    if (name) rows.push({ name, weight: weight.replace(/[^0-9.]/g,''), score: score.replace(/[^0-9.]/g,'') })
+export function parseComponentText(text) {
+  const lines = toLines(text)
+  if (!lines.length) return []
+  const delimited = findDelimiter(lines[0]) || /\S\s{2,}\S/.test(lines[0])
+  if (!delimited) {
+    // "Quizzes 30% 85"
+    return lines.map(l => l.trim().match(/^(.*?[a-z].*?)[\s:]+(\d+(?:\.\d+)?)\s*%?\s+(\d+(?:\.\d+)?)\s*%?$/i))
+      .filter(Boolean).map(m => ({ name: m[1], weight: m[2], score: m[3] }))
   }
-  return rows
+  return readTable(lines, [['component', 'name', 'category', 'item', 'requirement'], ['weight', 'percent', '%'], ['score', 'grade', 'mark', 'raw']])
+    .rows.map(({ picked: [name, weight, score] }) => ({ name, weight: String(number(weight) ?? ''), score: String(number(score) ?? '') }))
+    .filter(r => r.name && (r.weight || r.score) && !/^total\b/i.test(r.name))
+}
+
+/** Get the text out of a file. Throws an Error whose message can be shown to the student. */
+export async function readFileText(file) {
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+    const { extractPdfLines } = await import('./pdfParser')
+    const text = (await extractPdfLines(file)).join('\n')
+    if (!text.trim()) throw new Error('That PDF is a scan with no text in it. Export the original as PDF or CSV, or type the grades in.')
+    return text
+  }
+  if (/\.(xlsx?|ods|numbers)$/i.test(file.name)) throw new Error('Spreadsheet files can\'t be read directly. In your spreadsheet app, save it as CSV and upload that.')
+  if (/^(image|video|audio)\//.test(file.type) || /\.docx?$/i.test(file.name)) throw new Error('That file type can\'t be read. Upload a CSV, a text file or a PDF.')
+  const text = await file.text()
+  if (text.includes('\u0000')) throw new Error('That file type can\'t be read. Upload a CSV, a text file or a PDF.')
+  return text
 }

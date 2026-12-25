@@ -73,3 +73,25 @@ export function getProgressSummary(allSubjects, studentSubjects) {
   counts.untouched = allSubjects.length - Object.values(counts).reduce((a, b) => a + b, 0)
   return counts
 }
+
+/**
+ * Everything connected to a subject in one direction, however many steps away.
+ *
+ * @param {string} subjectId
+ * @param {Array}  prerequisites - pairs { subject_id, required_subject_id }
+ * @param {'after'|'before'} direction - 'after' = subjects that wait on it, 'before' = what it needs
+ * @returns {Set<string>} subject ids, not including the starting subject
+ */
+export function getChain(subjectId, prerequisites, direction) {
+  const [from, to] = direction === 'after'
+    ? ['required_subject_id', 'subject_id'] : ['subject_id', 'required_subject_id']
+  const found = new Set()
+  const queue = [subjectId]
+  while (queue.length) {
+    const id = queue.pop()
+    for (const p of prerequisites) {
+      if (p[from] === id && p[to] !== subjectId && !found.has(p[to])) { found.add(p[to]); queue.push(p[to]) }
+    }
+  }
+  return found
+}
