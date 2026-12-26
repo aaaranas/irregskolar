@@ -14,7 +14,7 @@ function SubjectNode({ data }) {
       className={`w-[158px] h-[48px] px-2 flex items-center gap-2 text-lg rounded border-2 text-ink transition-opacity ${data.status === 'eligible' ? 'bg-mark !text-on-mark' : 'bg-surface'} ${data.focus ? 'ring-4 ring-pen/50' : ''}`}>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <StatusMark status={data.status} size={20} />
-      <strong className="truncate">{data.code}</strong>
+      <strong className="whitespace-nowrap [font-stretch:75%]">{data.code}</strong>
       <Handle type="source" position={Position.Right} isConnectable={false} />
     </div>
   )
@@ -40,9 +40,9 @@ function layout(terms, prerequisites) {
   return positions
 }
 
-export default function MapView() {
+export default function MapView({ initialFocus = null, go }) {
   const { terms, allSubjects, prerequisites, statusOf, byId, openSubject } = useCurriculum()
-  const [focus, setFocus] = useState(null)
+  const [focus, setFocus] = useState(initialFocus)
   const positions = useMemo(() => layout(terms, prerequisites), [terms, prerequisites])
   const before = useMemo(() => (focus ? getChain(focus, prerequisites, 'before') : null), [focus, prerequisites])
   const after = useMemo(() => (focus ? getChain(focus, prerequisites, 'after') : null), [focus, prerequisites])
@@ -65,13 +65,14 @@ export default function MapView() {
 
   return (
     <div>
-      <h1 className="title">Map</h1>
+      <button onClick={() => go('checklist')} className="link">Back to checklist</button>
+      <h1 className="title mt-3">How subjects connect</h1>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-2 mb-5 min-h-[2.6rem]" aria-live="polite">
         {subject ? <>
-          <p className="text-lg"><strong>{subject.code}</strong> needs {before.size} and holds up {after.size}.</p>
+          <p className=""><strong>{subject.code}</strong> needs {before.size} and holds up {after.size}.</p>
           <button className="link" onClick={() => openSubject(focus)}>Open details</button>
           <button className="link" onClick={() => setFocus(null)}>Show everything</button>
-        </> : <p className="text-lg">Pick a subject to trace what it needs and what it holds up.</p>}
+        </> : <p>Pick a subject to trace what it needs and what it holds up.</p>}
       </div>
       <div className="panel overflow-hidden h-[calc(100vh-17rem)] min-h-[26rem]">
         <ReactFlow nodes={nodes} edges={edges} nodeTypes={nodeTypes} fitView fitViewOptions={{ padding: 0.03, minZoom: 0.55 }} minZoom={0.25} maxZoom={1.6}

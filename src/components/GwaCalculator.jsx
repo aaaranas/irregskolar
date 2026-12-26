@@ -96,7 +96,7 @@ export function GwaCalculator() {
       <div aria-live="polite" className="lg:sticky lg:top-24">
         {!result ? <p className="text-muted">Your GWA shows here after you calculate. Rows without a grade are skipped.</p>
           : result.gwa == null ? <p className="font-bold text-failed">Give at least one subject a grade and units first.</p> : (
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="panel p-6">
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="bg-band p-6">
             <p className="font-bold">GWA over {result.units} units</p>
             <p className="font-form text-5xl leading-none mt-2 tabular-nums">{result.gwa.toFixed(4)}</p>
             <p className={`mt-2 font-bold ${result.gwa <= PASSING_MAX ? 'text-passed' : 'text-failed'}`}>{standing || (result.gwa <= PASSING_MAX ? 'Passing' : 'Below passing')}</p>

@@ -1,12 +1,22 @@
+import { useRef } from 'react'
 import { motion } from 'motion/react'
 import { cssColor, STATUS } from '../lib/status'
 
+/** True once `value` differs from what it was on first render, so marks only animate when they change. */
+export function useChanged(value) {
+  const first = useRef(value)
+  const changed = useRef(false)
+  if (value !== first.current) changed.current = true
+  return changed.current
+}
+
 /** A printed checkbox with a pen mark in it. The mark's shape changes with status, not only its colour. */
 export function StatusMark({ status = 'locked', size = 20, className = '' }) {
+  const changed = useChanged(status)
   const c = cssColor(status)
   const pen = {
     fill: 'none', stroke: c, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round',
-    initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { duration: 0.28, ease: 'easeOut' },
+    initial: changed ? { pathLength: 0 } : false, animate: { pathLength: 1 }, transition: { duration: 0.22, ease: 'easeOut' },
   }
   const open = status === 'eligible'
   return (

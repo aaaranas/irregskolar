@@ -76,8 +76,21 @@ export function useStudentCurriculum(studentId, programId) {
     return { error }
   }, [studentId])
 
-  const updateSubjectStatus = useCallback((id, status, grade = null) => save([id], status, grade), [save])
-  const setManyStatuses = useCallback((ids, status) => save(ids, status), [save])
+  /** Put back the exact rows these subjects had before a change (used by Undo). */
+  const restore = useCallback(async (subjectIds, rows) => {
+    const ids = new Set(subjectIds)
+    const kept = new Set(rows.map(r => r.subject_id))
+    const gone = subjectIds.filter(id => !kept.has(id))
+    const undone = current.current.filter(r => ids.has(r.subject_id))
+    setStudentSubjects(all => [...all.filter(r => !ids.has(r.subject_id)), ...rows])
+    const results = await Promise.all([
+      rows.length ? supabase.from('student_subjects').upsert(rows) : {},
+      gone.length ? supabase.from('student_subjects').delete().eq('student_id', studentId).in('subject_id', gone) : {},
+    ])
+    const error = results.find(r => r.error)?.error ?? null
+    if (error) setStudentSubjects(all => [...all.filter(r => !ids.has(r.subject_id)), ...undone])
+    return { error }
+  }, [studentId])
 
   return {
     allSubjects,
@@ -87,8 +100,8 @@ export function useStudentCurriculum(studentId, programId) {
     progress,
     loading,
     error,
-    updateSubjectStatus,
-    setManyStatuses,
+    save,
+    restore,
     refresh: load,
   }
 }

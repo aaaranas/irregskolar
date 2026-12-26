@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '../hooks/useAuth'
 import { Brand } from '../components/Brand'
-import { MarkedUpSheet } from '../components/MarkedUpSheet'
-import { ThemeToggle } from '../components/ThemeToggle'
+import { TryIt } from '../components/TryIt'
 
 export default function LoginPage() {
   const { signIn, signUp } = useAuth()
@@ -26,14 +25,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-[minmax(24rem,2fr)_3fr] grid-rows-[1fr_auto] lg:grid-rows-1">
-      <main className="bg-surface flex flex-col p-6 sm:p-10">
-        <div className="flex items-center justify-between">
-          <Brand />
-          <ThemeToggle className="w-10 h-10 rounded text-muted hover:text-ink hover:bg-sunken" />
-        </div>
-
-        <div className="w-full max-w-sm m-auto py-10">
+    <div className="min-h-screen">
+      <header className="bg-band"><div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center"><Brand /></div></header>
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-10 lg:py-14 grid lg:grid-cols-[20rem_1fr] gap-x-20 gap-y-14 items-start">
+        <div>
           <h1 className="title">{isSignUp ? 'Create account' : 'Sign in'}</h1>
           <form onSubmit={handleSubmit} className="space-y-5 mt-7">
             <div>
@@ -71,14 +66,8 @@ export default function LoginPage() {
             </button>
           </p>
         </div>
+        <TryIt />
       </main>
-      <section className="bg-folder border-t lg:border-t-0 lg:border-l border-line overflow-hidden flex flex-col justify-center gap-12 px-6 py-12 sm:px-12 xl:px-20">
-        <div>
-          <h2 className="font-form text-5xl xl:text-6xl leading-[0.95] text-print max-w-[13ch]">Your checklist, already marked</h2>
-          <p className="mt-4 text-lg max-w-[46ch]">Tick off what you've passed. IrregSkolar highlights what you can enroll in next and counts the terms you have left.</p>
-        </div>
-        <MarkedUpSheet />
-      </section>
     </div>
   )
 }

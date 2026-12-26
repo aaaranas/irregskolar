@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { motion } from 'motion/react'
 import { GwaCalculator } from '../components/GwaCalculator'
 import { GradeCalculator } from '../components/GradeCalculator'
 
@@ -9,11 +8,11 @@ export function GradesView() {
   const [tab, setTab] = useState('gwa')
   return (
     <div>
-      <h1 className="title">Grades</h1>
+      <h1 className="title">{tab === 'gwa' ? 'Work out your GWA' : 'Work out one subject'}</h1>
       <div className="flex gap-6 border-b border-line mt-4 mb-7" role="group" aria-label="Calculator">
         {TABS.map(([key, label]) => (
           <button key={key} aria-pressed={tab === key} onClick={() => setTab(key)} className={`relative py-3 font-bold ${tab === key ? '' : 'text-muted hover:text-ink'}`}>
-            {label}{tab === key && <motion.span layoutId="calc-tab" className="absolute inset-x-0 -bottom-px h-1 bg-pen" />}
+            {label}{tab === key && <span className="absolute inset-x-0 -bottom-px h-1 bg-pen" />}
           </button>
         ))}
       </div>

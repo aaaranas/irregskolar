@@ -1,5 +1,4 @@
 @import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource/reenie-beanie/latin-400.css';
 
 @tailwind base;
 @tailwind components;
@@ -8,8 +7,8 @@
 @layer base {
   :root {
     color-scheme: light;
-    --ground: 243 214 218;
-    --folder: 228 187 193;
+    --ground: 255 254 253;
+    --band: 248 222 226;
     --surface: 255 254 253;
     --sunken: 250 235 236;
     --line: 216 178 184;
@@ -25,16 +24,14 @@
     --waived: 116 48 150;
     --incomplete: 166 76 6;
     --failed: 198 20 30;
-    --copy-yellow: 250 233 150;
-    --copy-blue: 183 208 238;
   }
 
-  /* Dark is the carbon sheet between the copies. */
+  /* Dark follows carbon paper: blue-black with pale print. */
   .dark {
     color-scheme: dark;
-    --ground: 19 18 36;
-    --folder: 12 11 25;
-    --surface: 33 31 58;
+    --ground: 24 22 44;
+    --band: 50 40 72;
+    --surface: 24 22 44;
     --sunken: 46 43 78;
     --line: 78 72 116;
     --ink: 244 238 244;
@@ -49,8 +46,6 @@
     --waived: 218 160 244;
     --incomplete: 255 170 96;
     --failed: 255 126 126;
-    --copy-yellow: 104 92 44;
-    --copy-blue: 48 66 116;
   }
 
   html { -webkit-font-smoothing: antialiased; scrollbar-color: rgb(var(--line)) transparent; }
@@ -65,14 +60,7 @@
   .font-form { font-family: 'Archivo Variable', Arial, sans-serif; font-stretch: 70%; font-weight: 800; }
 
   .panel { @apply bg-surface border border-line rounded-sheet; }
-  /* A white original with its yellow and blue copies showing underneath. */
-  .copies {
-    box-shadow:
-      5px 5px 0 -1px rgb(var(--copy-yellow)), 5px 5px 0 0 rgb(var(--line)),
-      10px 10px 0 -1px rgb(var(--copy-blue)), 10px 10px 0 0 rgb(var(--line));
-  }
-
-  .title { @apply font-form text-4xl sm:text-5xl leading-none text-print; text-wrap: balance; }
+  .title { @apply font-form text-3xl sm:text-4xl leading-none text-print; text-wrap: balance; }
   .subtitle { @apply font-bold text-lg leading-snug; }
 
   /* Whatever the student fills in is in ballpoint. */
@@ -88,13 +76,11 @@
   .btn-main  { @apply btn bg-pen text-on-pen hover:bg-ink hover:text-surface; }
   .btn-plain { @apply btn border border-muted/60 text-ink hover:border-ink hover:bg-sunken; }
   .link      { @apply font-bold text-pen underline underline-offset-4 decoration-2 decoration-pen/30 hover:decoration-pen; }
+}
 
-  /* Rubber stamp. The #stamp-ink filter (see Stamp.jsx) eats into the edges. */
-  .stamp {
-    @apply font-form inline-block uppercase leading-none border-[3px] rounded px-2 pt-1.5 pb-1 whitespace-nowrap;
-    filter: url(#stamp-ink);
-  }
-  .perforated { background-image: radial-gradient(circle at 6px 0, rgb(var(--ground)) 3.5px, transparent 4px); background-size: 12px 8px; background-repeat: repeat-x; }
+/* On phones, keep messages clear of the load bar. */
+@media (max-width: 1023px) {
+  body:has([data-load-bar]) .toast { bottom: 11.5rem; }
 }
 
 .react-flow__attribution { display: none; }
@@ -110,6 +96,5 @@
 @media print {
   .no-print { display: none !important; }
   :root, .dark { --ground: 255 255 255; --surface: 255 255 255; --ink: 0 0 0; --print: 0 0 0; --pen: 0 0 0; --muted: 60 60 60; --line: 150 150 150; }
-  .copies { box-shadow: none; }
   .print-keep { break-inside: avoid; }
 }

@@ -4,14 +4,18 @@ A curriculum tracker for irregular college students. Upload your program's study
 
 ## Features
 
-- **Checklist**: the whole curriculum on one sheet, marked like you'd do it by hand: passed is ticked, enrolled is circled, available is highlighted
-- **Available**: every subject you have the prerequisites for, ranked by how many others wait on it. Pick a load, or let it fill to 18 units
-- **Subjects**: mark statuses and final grades, one at a time or a whole term at once
-- **Plan**: a term-by-term plan to graduation, with a "What if I fail…" simulation. Copy or print it
-- **Map**: the prerequisite graph. Pick a subject to trace what it needs and what it holds up
-- **Grades**: GWA and single-subject calculators. Upload grades as CSV, text or PDF, then see what average you need for a target GWA
+The app follows the order you'd work in:
+
+1. **Checklist**: your whole curriculum on one sheet. Choose a mark (passed, enrolled, credited, incomplete, failed) and tap subjects to apply it, or pass a whole term at once. Subjects you can take next are highlighted. Every change can be undone
+2. **Next term**: the subjects open to you, ranked by how many others they hold up. Tick a load or let it fill to your unit limit. When the term ends, enter your grades here
+3. **Plan**: the remaining terms, in the quickest order. See what failing a subject would do, then copy or print the plan
+4. **Grades**: GWA and single-subject calculators. Upload grades as CSV, text or PDF, then see what average you need for a target GWA
+
+Also included:
+
+- **Prerequisite map**: trace what a subject needs and what it holds up. Open it from the checklist or a subject's details
 - **Study-plan import**: read a curriculum from its PDF and check it before saving
-- **Search**: Ctrl/Cmd + K finds any subject
+- **Find a subject**: from the header, or Ctrl/Cmd + K
 - Light and dark themes, reduced-motion support, and per-student data through Supabase RLS
 
 ## Tech Stack
@@ -21,7 +25,7 @@ A curriculum tracker for irregular college students. Upload your program's study
 | UI | React 18 + Vite |
 | Styling | Tailwind CSS, with colour tokens in `src/index.css` |
 | Motion | Motion (formerly Framer Motion) |
-| Type | Archivo and Reenie Beanie, self-hosted |
+| Type | Archivo, self-hosted |
 | Backend / Auth | Supabase (Postgres + Auth + RLS) |
 | Graph | React Flow |
 | PDF parsing | pdf.js |

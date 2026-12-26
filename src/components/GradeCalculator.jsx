@@ -59,7 +59,7 @@ export function GradeCalculator() {
       <div aria-live="polite" className="lg:sticky lg:top-24">
         {!result ? <p className="text-muted">Your grade shows here after you calculate. Leave a score blank if you don't have it yet.</p>
           : result.pct == null ? <p className="font-bold text-failed">Give at least one component a weight and a score first.</p> : (
-          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="panel p-6">
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="bg-band p-6">
             <p className="font-bold">{result.left > 0 ? `So far, over ${result.weight}% of the grade` : 'Final grade'}</p>
             <p className="font-form text-5xl leading-none mt-2 tabular-nums">{result.point.toFixed(2)}</p>
             <p className="mt-2"><strong className={result.point <= PASSING_MAX ? 'text-passed' : 'text-failed'}>{gradeRemark(result.point)}</strong>, {result.pct.toFixed(2)}%</p>

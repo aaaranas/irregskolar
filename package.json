@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource/reenie-beanie": "^5.3.1",
     "@supabase/supabase-js": "^2.43.1",
     "motion": "^15.0.3",
     "pdfjs-dist": "^4.10.38",

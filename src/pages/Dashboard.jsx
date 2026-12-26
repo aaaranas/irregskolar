@@ -1,38 +1,42 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import { useAuth } from '../hooks/useAuth'
 import { useStudentCurriculum } from '../hooks/useStudentCurriculum'
 import { useToast } from '../components/Toast'
 import { Brand } from '../components/Brand'
-import { Icon } from '../components/Icon'
-import { PaperLoader } from '../components/Stamp'
-import { ThemeToggle } from '../components/ThemeToggle'
+import { Loader } from '../components/Loader'
+import { AccountMenu } from '../components/AccountMenu'
 import { SubjectSheet } from '../components/SubjectSheet'
 import { SubjectSearch } from '../components/SubjectSearch'
 import StudyPlanUpload from '../components/StudyPlanUpload'
 import { CurriculumContext } from '../views/CurriculumContext'
 import { ChecklistView } from '../views/ChecklistView'
-import { AvailableView } from '../views/AvailableView'
-import { SubjectsView } from '../views/SubjectsView'
+import { NextTermView } from '../views/NextTermView'
 import { PlanView } from '../views/PlanView'
 import { GradesView } from '../views/GradesView'
 import { getChain, getEligibleSubjects } from '../lib/eligibility'
+import { PASSING_MAX } from '../lib/grades'
 import { generatePlan } from '../lib/planner'
-import { isDone } from '../lib/status'
+import { STATUS, isDone } from '../lib/status'
 
 const MapView = lazy(() => import('../views/MapView'))
 
+// In the order a student works: mark what's done, pick what's next, look ahead, check grades.
 const NAV = [
-  { key: 'checklist', label: 'Checklist', icon: 'check' },
-  { key: 'available', label: 'Available', icon: 'unlock' },
-  { key: 'subjects',  label: 'Subjects',  icon: 'list' },
-  { key: 'plan',      label: 'Plan',      icon: 'layers' },
-  { key: 'map',       label: 'Map',       icon: 'map' },
-  { key: 'grades',    label: 'Grades',    icon: 'calculator' },
+  { key: 'checklist', label: 'Checklist' },
+  { key: 'next',      label: 'Next term' },
+  { key: 'plan',      label: 'Plan' },
+  { key: 'grades',    label: 'Grades' },
 ]
+const VIEWS = [...NAV.map(n => n.key), 'map']
 const viewFromHash = () => {
   const key = window.location.hash.slice(1)
-  return NAV.some(n => n.key === key) ? key : null
+  return VIEWS.includes(key) ? key : 'checklist'
+}
+function useStored(key, fallback) {
+  const [value, setValue] = useState(() => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback } catch { return fallback } })
+  const store = next => { setValue(next); try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* not saved in private mode */ } }
+  return [value, store]
 }
 const sum = subjects => subjects.reduce((total, s) => total + (s.units || 0), 0)
 
@@ -40,22 +44,26 @@ export default function Dashboard() {
   const { student, signOut } = useAuth()
   const toast = useToast()
   const data = useStudentCurriculum(student?.id, student?.program_id)
-  const { allSubjects, prerequisites, studentSubjects, eligible, progress, loading, error, updateSubjectStatus, setManyStatuses, refresh } = data
+  const { allSubjects, prerequisites, studentSubjects, eligible, progress, loading, error, save, restore, refresh } = data
 
-  const [view, setView] = useState(() => viewFromHash() ?? 'checklist')
-  const [focusTerm, setFocusTerm] = useState(null)
+  const [view, setView] = useState(viewFromHash)
+  const [mapFocus, setMapFocus] = useState(null)
   const [openId, setOpenId] = useState(null)
   const [searching, setSearching] = useState(false)
   const [importing, setImporting] = useState(false)
+  const [load, setLoad] = useState(() => new Set()) // subjects ticked for next term, kept while moving between pages
+  const [capText, setCap] = useStored('unit-cap', 18)
+  const [inOrderChoice, setInOrder] = useStored('plan-in-order', null)
+  const cap = Number(capText) || 18
 
-  const go = useCallback((key, { term = null } = {}) => {
-    setView(key); setFocusTerm(term)
+  const go = useCallback((key, { focus = null } = {}) => {
+    setView(key); setMapFocus(focus); setOpenId(null); setImporting(false)
     if (window.location.hash.slice(1) !== key) window.history.pushState(null, '', `#${key}`)
-    if (!term) window.scrollTo(0, 0)
+    window.scrollTo(0, 0)
   }, [])
 
   useEffect(() => {
-    const onPop = () => { setView(viewFromHash() ?? 'checklist'); setFocusTerm(null) }
+    const onPop = () => { setView(viewFromHash()); setOpenId(null); setImporting(false) }
     const onKey = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setOpenId(null); setSearching(true) } }
     window.addEventListener('popstate', onPop)
     window.addEventListener('keydown', onKey)
@@ -82,41 +90,48 @@ export default function Dashboard() {
 
     const totalUnits = sum(allSubjects)
     const doneUnits = sum(allSubjects.filter(s => isDone(records[s.id]?.status)))
-    const hasPrereqs = prerequisites.some(p => byId.has(p.subject_id))
+    // Without prerequisite data, the recommended order is all that keeps a plan sensible.
+    const inOrder = inOrderChoice ?? !prerequisites.some(p => byId.has(p.subject_id))
+    const plan = generatePlan(allSubjects, prerequisites, studentSubjects, { maxUnits: cap, inferFromSequence: inOrder })
+    const enrolledNow = studentSubjects.some(r => r.status === 'enrolled' && byId.has(r.subject_id))
     return {
-      allSubjects, prerequisites, studentSubjects, progress, byId, records, statusOf, waiting, hasPrereqs,
+      allSubjects, prerequisites, studentSubjects, progress, byId, records, statusOf, waiting, inOrder, plan,
       needs: id => direct(id, 'subject_id', 'required_subject_id'),
       opens: id => direct(id, 'required_subject_id', 'subject_id'),
       terms: [...groups.values()].sort((a, b) => a.key.localeCompare(b.key)),
       ranked: [...eligible].sort((a, b) => waiting(b.id) - waiting(a.id) || (a.year_level ?? 9) - (b.year_level ?? 9) || a.code.localeCompare(b.code)),
       totalUnits, doneUnits, remainingUnits: totalUnits - doneUnits,
-      plan: generatePlan(allSubjects, prerequisites, studentSubjects, { inferFromSequence: !hasPrereqs }),
+      termsLeft: plan.termsToFinish + (enrolledNow ? 1 : 0),
     }
-  }, [allSubjects, prerequisites, studentSubjects, eligible, progress])
+  }, [allSubjects, prerequisites, studentSubjects, eligible, progress, cap, inOrderChoice])
 
-  async function changeStatus(id, status, grade) {
-    const code = curriculum.byId.get(id).code
-    const { error } = await updateSubjectStatus(id, status, grade)
-    if (error) return toast(`${code} wasn't saved: ${error.message}`, 'error')
-    if (!isDone(status) || isDone(curriculum.records[id]?.status)) return
-    const was = new Set(eligible.map(s => s.id))
-    const after = [...studentSubjects.filter(r => r.subject_id !== id), { subject_id: id, status }]
-    const opened = getEligibleSubjects(allSubjects, prerequisites, after).filter(s => !was.has(s.id))
-    if (opened.length) toast(`${code} done. That opens ${opened.map(s => s.code).join(', ')}.`)
+  /**
+   * Set one status on one or more subjects, say what it opened, and offer Undo.
+   * `label` names a group ("Year 1, sem 2"). Returns whether it was saved.
+   */
+  async function mark(ids, status, label, grade) {
+    const before = studentSubjects.filter(r => ids.includes(r.subject_id))
+    // Retaking a failed subject keeps the old grade on record until a new one replaces it.
+    const { error } = await save(ids, status, grade ?? (status === 'enrolled' ? undefined : null))
+    if (error) { toast(error.message, { error: true }); return false }
+
+    const what = label ?? ids.map(id => curriculum.byId.get(id).code).join(', ')
+    let text = status ? `${what}: ${STATUS[status].label.toLowerCase()}${grade ? `, ${Number(grade).toFixed(2)}` : ''}.` : `${what}: mark erased.`
+    if (isDone(status)) {
+      const was = new Set(eligible.map(s => s.id))
+      const after = [...studentSubjects.filter(r => !ids.includes(r.subject_id)), ...ids.map(subject_id => ({ subject_id, status }))]
+      const opened = getEligibleSubjects(allSubjects, prerequisites, after).filter(s => !was.has(s.id) && !ids.includes(s.id)).map(s => s.code)
+      if (opened.length) text += ` Opens ${opened.slice(0, 4).join(', ')}${opened.length > 4 ? ` and ${opened.length - 4} more` : ''}.`
+    }
+    toast(text, { undo: async () => {
+      const { error } = await restore(ids, before)
+      if (error) toast(error.message, { error: true })
+    } })
+    return true
   }
+  const setGrade = (id, g) => mark([id], g <= PASSING_MAX ? 'passed' : g === 4 ? 'incomplete' : 'failed', undefined, String(g))
 
-  async function setMany(ids, status, label) {
-    const { error } = await setManyStatuses(ids, status)
-    toast(error ? `${label} wasn't saved: ${error.message}` : status ? `${label}: ${ids.length} marked passed.` : `${label} cleared.`, error ? 'error' : 'success')
-  }
-
-  async function enrollMany(ids) {
-    const { error } = await setManyStatuses(ids, 'enrolled')
-    toast(error ? `Your load wasn't saved: ${error.message}` : `${ids.length} subject${ids.length !== 1 ? 's' : ''} marked enrolled.`, error ? 'error' : 'success')
-    return !error
-  }
-
-  if (loading) return <PaperLoader>Loading your curriculum…</PaperLoader>
+  if (loading) return <Loader>Loading your curriculum…</Loader>
   if (error) {
     return (
       <div className="min-h-screen grid place-content-center gap-4 p-6 max-w-lg mx-auto">
@@ -129,63 +144,53 @@ export default function Dashboard() {
 
   const existingProgram = { id: student.program_id, name: student.programs?.name, code: student.programs?.code }
   const empty = allSubjects.length === 0
-  const context = { ...curriculum, changeStatus, setMany, enrollMany, openSubject: setOpenId }
+  const context = { ...curriculum, cap: capText, setCap, setInOrder, mark, setGrade, openSubject: setOpenId, showOnMap: id => go('map', { focus: id }) }
+  const section = importing ? null : view === 'map' ? 'checklist' : view
 
   return (
     <CurriculumContext.Provider value={context}>
-      <header className="no-print sticky top-0 z-40 bg-folder border-b border-line">
-        <div className="max-w-page mx-auto px-4 sm:px-8 flex items-center gap-6 h-16">
-          <Brand className="!text-xl sm:!text-2xl" />
-          <nav aria-label="Main" className="hidden lg:flex self-end ml-4 gap-1">
+      <a href="#main" onClick={e => { e.preventDefault(); document.getElementById('main').focus() }} className="sr-only focus:not-sr-only focus:fixed focus:z-[80] focus:top-2 focus:left-2 focus:bg-surface focus:p-3">Skip to content</a>
+      <header className="no-print sticky top-0 z-40 bg-band">
+        <div className="max-w-page mx-auto px-4 sm:px-8 flex items-center h-14 lg:h-16">
+          <Brand className="!text-xl lg:!text-2xl" />
+          <nav aria-label="Main" className="hidden lg:flex self-stretch ml-10">
             {NAV.map(n => (
-              <button key={n.key} onClick={() => { setImporting(false); go(n.key) }} aria-current={view === n.key ? 'page' : undefined}
-                className={`relative px-4 h-11 font-bold transition-colors ${view === n.key ? '' : 'text-muted hover:text-ink'}`}>
-                {view === n.key && <motion.span layoutId="nav-mark" className="absolute inset-x-0 top-0 -bottom-px bg-ground border border-b-0 border-line rounded-t-lg" />}
-                <span className="relative">{n.label}</span>
-              </button>
+              <button key={n.key} onClick={() => go(n.key)} aria-current={section === n.key ? 'page' : undefined}
+                className={`px-4 font-bold ${section === n.key ? 'bg-ground' : 'hover:text-pen'}`}>{n.label}</button>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-1 text-muted">
-            {!empty && <button onClick={() => setSearching(true)} aria-label="Find a subject" title="Find a subject (Ctrl K)" className="p-2.5 rounded hover:text-ink hover:bg-sunken"><Icon name="search" /></button>}
-            <button onClick={() => setImporting(true)} aria-label="Import a study plan" title="Import a study plan" className="p-2.5 rounded hover:text-ink hover:bg-sunken"><Icon name="upload" /></button>
-            <ThemeToggle className="p-2.5 rounded hover:text-ink hover:bg-sunken" />
-            <button onClick={signOut} aria-label="Sign out" title="Sign out" className="p-2.5 rounded hover:text-ink hover:bg-sunken"><Icon name="logout" /></button>
+          <div className="ml-auto flex items-center gap-1 sm:gap-4">
+            {!empty && <button onClick={() => setSearching(true)} title="Ctrl K" className="h-10 px-2 font-bold hover:text-pen">Find<span className="hidden sm:inline"> a subject</span></button>}
+            <AccountMenu name={student.name?.split(' ')[0]} onImport={() => setImporting(true)} onSignOut={signOut} />
           </div>
         </div>
       </header>
 
-      <main className="max-w-page mx-auto px-4 sm:px-8 pt-8 sm:pt-10 pb-28 lg:pb-16">
+      <main id="main" tabIndex={-1} className="max-w-page mx-auto px-4 sm:px-8 pt-6 sm:pt-9 pb-28 lg:pb-16 outline-none">
         {importing ? (
-          <div className="panel max-w-4xl mx-auto p-5 sm:p-8 space-y-6">
+          <div className="max-w-4xl space-y-5">
             <h1 className="title">Import a study plan</h1>
-            <StudyPlanUpload existingProgram={existingProgram} onSaved={async () => { setImporting(false); await refresh() }} onCancel={() => setImporting(false)} />
+            <StudyPlanUpload existingProgram={existingProgram} onSaved={async () => { await refresh(); go('checklist') }} onCancel={() => setImporting(false)} />
           </div>
         ) : empty && view !== 'grades' ? (
-          <div className="max-w-xl mx-auto text-center py-10">
-            <div aria-hidden="true" className="copies panel w-40 h-48 mx-auto mb-12 -rotate-3 divide-y divide-line">{[0, 1, 2, 3, 4, 5].map(i => <div key={i} className="h-8 px-3 flex items-center"><span className="w-3.5 h-3.5 border border-muted" /></div>)}</div>
-            <h1 className="title">No checklist yet</h1>
-            <p className="text-lg mt-3">Upload the study-plan PDF for {existingProgram.name ?? 'your program'}. You can check every subject before anything is saved.</p>
-            <button onClick={() => setImporting(true)} className="btn-main mt-6">Upload study plan</button>
+          <div className="max-w-xl">
+            <h1 className="title">Load your study plan first</h1>
+            <p className="mt-3">There are no subjects for {existingProgram.name ?? 'your program'} yet. Upload its study-plan PDF. You can check every subject before anything is saved.</p>
+            <button onClick={() => setImporting(true)} className="btn-main mt-5">Upload study plan</button>
           </div>
-        ) : (
-          <motion.div key={view} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
-            {view === 'checklist' && <ChecklistView student={student} go={go} />}
-            {view === 'available' && <AvailableView />}
-            {view === 'subjects' && <SubjectsView focusTerm={focusTerm} />}
-            {view === 'plan' && <PlanView />}
-            {view === 'map' && <Suspense fallback={<p className="text-muted">Loading the map…</p>}><MapView /></Suspense>}
-            {view === 'grades' && <GradesView />}
-          </motion.div>
-        )}
+        ) : <>
+          {view === 'checklist' && <ChecklistView go={go} />}
+          {view === 'map' && <Suspense fallback={<p className="text-muted">Loading the map…</p>}><MapView key={mapFocus} initialFocus={mapFocus} go={go} /></Suspense>}
+          {view === 'next' && <NextTermView load={load} setLoad={setLoad} go={go} />}
+          {view === 'plan' && <PlanView go={go} setLoad={setLoad} />}
+          {view === 'grades' && <GradesView />}
+        </>}
       </main>
 
-      <nav aria-label="Main" className="no-print lg:hidden fixed z-40 bottom-0 inset-x-0 h-[4.2rem] bg-surface border-t border-line grid grid-cols-6">
+      <nav aria-label="Main" className="no-print lg:hidden fixed z-40 bottom-0 inset-x-0 h-16 bg-band border-t border-print grid grid-cols-4">
         {NAV.map(n => (
-          <button key={n.key} onClick={() => { setImporting(false); go(n.key) }} aria-current={view === n.key ? 'page' : undefined}
-            className={`relative flex flex-col items-center justify-center gap-1 text-xs font-bold ${view === n.key ? '' : 'text-muted'}`}>
-            {view === n.key && <motion.span layoutId="nav-mark-small" className="absolute inset-x-2 top-0 h-1.5 bg-pen" />}
-            <Icon name={n.icon} /> {n.label}
-          </button>
+          <button key={n.key} onClick={() => go(n.key)} aria-current={section === n.key ? 'page' : undefined}
+            className={`font-bold ${section === n.key ? 'bg-ground' : ''}`}>{n.label}</button>
         ))}
       </nav>
 

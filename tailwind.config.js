@@ -10,9 +10,9 @@ export default {
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
-      ground: v('ground'),     // the pink student's copy
-      folder: v('folder'),     // header, behind the divider tabs
-      surface: v('surface'),   // white original: sheets and cards
+      ground: v('ground'),     // the page is the paper
+      band: v('band'),         // shaded bands, as on a printed form
+      surface: v('surface'),   // dialogs and inputs
       sunken: v('sunken'),     // hovers and wells
       line: v('line'),         // printed rules
       ink: v('ink'),
@@ -30,7 +30,6 @@ export default {
     },
     fontFamily: {
       sans: ['"Archivo Variable"', 'Archivo', 'Arial', 'sans-serif'],
-      hand: ['"Reenie Beanie"', 'cursive'],
     },
     extend: {
       borderRadius: { DEFAULT: '2px', sheet: '3px' },

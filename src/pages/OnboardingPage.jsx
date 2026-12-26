@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import StudyPlanUpload from '../components/StudyPlanUpload'
 import { Brand } from '../components/Brand'
-import { Stamp } from '../components/Stamp'
 
 const REASONS = [
   ['shifted', 'Shifted from another program'],
@@ -53,7 +52,7 @@ export default function OnboardingPage({ userId, onComplete }) {
   if (showImport) {
     return (
       <div className="min-h-screen p-4 sm:p-10">
-        <div className="panel max-w-4xl mx-auto p-5 sm:p-8 space-y-6">
+        <div className="max-w-4xl mx-auto space-y-5">
           <h1 className="title">Import a study plan</h1>
           <StudyPlanUpload onSaved={handleImported} onCancel={() => setShowImport(false)} />
         </div>
@@ -61,15 +60,14 @@ export default function OnboardingPage({ userId, onComplete }) {
     )
   }
 
-  const program = programs.find(p => p.id === programId)
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      <main className="bg-surface p-6 sm:p-10">
-        <Brand />
-        <div className="max-w-md mx-auto py-10">
-          <h1 className="title">Fill in your card</h1>
-          <p className="text-muted mt-2">This tells us which curriculum to load.</p>
+    <div className="min-h-screen">
+      <header className="bg-band"><div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center"><Brand /></div></header>
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-10">
+        <div className="max-w-md">
+          <h1 className="title">Set up your checklist</h1>
+          <p className="text-muted mt-2">Next, you'll tap the subjects you've already passed.</p>
           <form onSubmit={handleSubmit} className="space-y-5 mt-7">
             <div>
               <label htmlFor="name" className="block font-bold mb-1.5">Full name</label>
@@ -98,19 +96,6 @@ export default function OnboardingPage({ userId, onComplete }) {
           </form>
         </div>
       </main>
-
-      <aside className="hidden lg:grid bg-folder border-l border-line place-items-center p-12" aria-hidden="true">
-        <div className="copies panel w-full max-w-lg relative -rotate-2">
-          <p className="font-form text-3xl text-print px-5 pt-4 pb-2 border-b-2 border-print">Student card</p>
-          {[['Name', name], ['Student number', studentNumber], ['Program', program?.name], ['Irregular because', REASONS.find(([v]) => v === reason)[1]]].map(([label, value]) => (
-            <div key={label} className="px-5 pt-2 pb-1 border-b border-line">
-              <span className="block text-sm text-print">{label}</span>
-              <span className="block font-hand text-4xl leading-[2.4rem] h-10 text-pen truncate">{value}</span>
-            </div>
-          ))}
-          <div className="h-28 grid place-items-center">{program && <Stamp key={program.id} className="text-passed text-5xl border-4">{program.code}</Stamp>}</div>
-        </div>
-      </aside>
     </div>
   )
 }
