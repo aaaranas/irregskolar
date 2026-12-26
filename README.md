@@ -1,22 +1,48 @@
 # IrregSkolar
 
-A curriculum tracker for irregular college students. Upload your program's study-plan PDF, mark what you've passed, and instantly see which subjects you can enroll in next — ranked by how many more subjects they unlock.
+A curriculum tracker for irregular UP students. Mark the subjects you've passed, see which ones you can take next, and plan the terms you have left.
+
+It comes with the UP Cebu BS Computer Science curriculum (2018). Other programs can be added by importing their study-plan PDF.
+
+> IrregSkolar is a personal planning tool, not an official UP system. Confirm your subjects with your adviser before enrolling.
 
 ## Features
 
-The app follows the order you'd work in:
+The app has four pages, in the order you'd use them.
 
-1. **Checklist**: your whole curriculum on one sheet. Choose a mark (passed, enrolled, credited, incomplete, failed) and tap subjects to apply it, or pass a whole term at once. Subjects you can take next are highlighted. Every change can be undone
-2. **Next term**: the subjects open to you, ranked by how many others they hold up. Tick a load or let it fill to your unit limit. When the term ends, enter your grades here
-3. **Plan**: the remaining terms, in the quickest order. See what failing a subject would do, then copy or print the plan
-4. **Grades**: GWA and single-subject calculators. Upload grades as CSV, text or PDF, then see what average you need for a target GWA
+### Checklist
 
-Also included:
+- See your whole curriculum on one sheet, with the subjects you can take next highlighted.
+- Choose a mark (passed, enrolled, credited, incomplete or failed), then tap subjects to apply it. **Pass all** marks the rest of a term at once and leaves failed and incomplete subjects alone.
+- Each change shows which subjects it opened and offers **Undo** for a few seconds.
+- Open a subject to set its final grade and see what it needs and what it opens.
 
-- **Prerequisite map**: trace what a subject needs and what it holds up. Open it from the checklist or a subject's details
-- **Study-plan import**: read a curriculum from its PDF and check it before saving
-- **Find a subject**: from the header, or Ctrl/Cmd + K
-- Light and dark themes, reduced-motion support, and per-student data through Supabase RLS
+### Next term
+
+- Subjects you have the prerequisites for, with the ones that hold up the most other subjects first.
+- Tick your load, or let the app fill it to your unit limit (18 unless you change it).
+- Enter final grades for the subjects you're taking now. The grade sets the status: up to 3.00 is passed, 4.00 is incomplete and 5.00 is failed.
+
+### Plan
+
+- A term-by-term schedule of everything you have left, within your unit limit.
+- **What if I fail?** shows which subjects would move and whether you'd need extra terms.
+- Use the first term as your next load, copy the plan as text, or print it.
+
+### Grades
+
+- **GWA:** type your grades, fill them in from your curriculum, or upload a file. PE and NSTP are left out when you fill in from your curriculum.
+- **Target GWA:** see the average you need on your remaining units.
+- **One subject:** work out a grade from weighted components, and what you need on the rest to pass.
+- Uploads can be CSV, TSV, plain text or a PDF with selectable text. Excel files need to be saved as CSV first. Uploaded grades only fill in the calculator; they don't change your checklist.
+
+### Also included
+
+- **Prerequisite map:** trace what a subject needs and what it holds up. Open it from the checklist or a subject's details.
+- **Find a subject:** in the header, or press Ctrl/Cmd + K.
+- **Study-plan import:** in the menu under your name. Check and correct every subject before saving.
+- A sample checklist on the sign-in page that works without an account.
+- Phone and desktop layouts, light and dark themes, and reduced-motion support.
 
 ## Tech Stack
 
@@ -44,7 +70,9 @@ npm install
 
 1. Create a free project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor** and run `supabase/schema.sql` to create all tables and RLS policies.
-3. (Optional) Run `supabase/seed_bscs.sql` to seed a sample BS Computer Science curriculum.
+3. Run `supabase/seed_bscs.sql` to load the BS Computer Science curriculum. Skip this if you'll import your own study plan.
+
+> **Warning:** run the seed only once. Running it again replaces the BSCS curriculum and erases every student's marks and grades for it.
 
 ### 3. Configure environment variables
 
@@ -65,7 +93,7 @@ VITE_SUPABASE_ANON_KEY=<your-anon-key>
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+Open [http://localhost:5173](http://localhost:5173), create an account, and choose your program. By default, Supabase emails a confirmation link before the first sign-in.
 
 ## Database Schema
 
@@ -77,15 +105,34 @@ students          — student profiles linked to Supabase Auth users
 student_subjects  — per-student subject history (passed / failed / enrolled / waived / incomplete)
 ```
 
-Row Level Security ensures each student can only read and write their own `students` and `student_subjects` rows. Curriculum data (`programs`, `subjects`, `prerequisites`) is readable by everyone and writable by authenticated users (tighten to an admin role if needed).
+Row Level Security limits each student to their own `students` and `student_subjects` rows.
 
-## How Enrollment Eligibility Works
+Curriculum data (`programs`, `subjects`, `prerequisites`) is shared. Anyone can read it, and **any signed-in user can change it**, because the study-plan import needs to. Restrict those policies to an admin role before opening the app to many students.
 
-A subject is **available** to enroll in when:
-- all of its prerequisites have status `passed` or `waived`, **and**
-- it has not already been taken (`passed`, `enrolled`, or `waived`).
+## How It Decides
 
-Available subjects are ranked by how many unfinished subjects depend on them, directly or further down the line, so you can see which courses have the highest downstream impact.
+A subject is **available** when:
+
+- every prerequisite is `passed` or `waived` (shown as "Credited"), **and**
+- the subject itself isn't `passed`, `waived` or `enrolled`.
+
+Failed and incomplete subjects become available again. Available subjects are ranked by how many unfinished subjects depend on them, directly or further down the line.
+
+The **plan** assumes you'll pass what you're enrolled in now, then fills each term up to your unit limit, starting with subjects that others need. If a curriculum has no prerequisite data, it follows the recommended term order instead.
+
+It doesn't know about class schedules, slots, which terms a subject is offered, corequisites or standing requirements such as "Junior Standing".
+
+## Project Structure
+
+```
+src/
+  pages/       sign-in, first-time setup, and the main app shell
+  views/       checklist, next term, plan, grades, and map
+  components/  shared pieces: subject rows, details panel, search, calculators, import
+  lib/         eligibility, planning, grade maths, and file parsing
+  hooks/       sign-in state and loading/saving a student's records
+supabase/      database schema and the BSCS curriculum
+```
 
 ## Scripts
 
