@@ -1,12 +1,12 @@
-/** One place for what each status is called and which colour token it uses. */
+/** One place for what each status is called. */
 export const STATUS = {
-  passed:     { label: 'Passed',        color: 'ink' },
-  enrolled:   { label: 'Enrolled',      color: 'ink' },
-  waived:     { label: 'Credited',      color: 'ink' },
-  incomplete: { label: 'Incomplete',    color: 'ink' },
-  failed:     { label: 'Failed',        color: 'failed' },
-  eligible:   { label: 'Available',     color: 'mark' },
-  locked:     { label: 'Not yet open',  color: 'muted' },
+  passed:     { label: 'Passed' },
+  enrolled:   { label: 'Enrolled' },
+  waived:     { label: 'Credited' },
+  incomplete: { label: 'Incomplete' },
+  failed:     { label: 'Failed' },
+  eligible:   { label: 'Available' },
+  locked:     { label: 'Not yet open' },
 }
 
 export const PICKABLE = [
@@ -19,7 +19,6 @@ export const PICKABLE = [
 ]
 
 export const isDone = status => status === 'passed' || status === 'waived'
-export const cssColor = status => `rgb(var(--${STATUS[status]?.color ?? 'muted'}))`
 
 export function termLabel(year, semester) {
   if (!year) return 'Unscheduled'

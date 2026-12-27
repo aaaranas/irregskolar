@@ -17,7 +17,7 @@ export default {
       line: v('line'),         // light rules
       ink: v('ink'),           // text, actions, heavy rules
       muted: v('muted'),       // secondary text
-      mark: v('mark'),         // "you can take this"
+      mark: v('mark'),         // part-filled tiles, selection
       'on-mark': v('on-mark'),
       failed: v('failed'),     // failing and errors only
     },
@@ -25,7 +25,7 @@ export default {
       sans: ['"Archivo Variable"', 'Archivo', 'Arial', 'sans-serif'],
     },
     extend: {
-      borderRadius: { DEFAULT: '2px', sheet: '3px' },
+      borderRadius: { DEFAULT: '2px', sheet: '3px', tile: '5px' },
       maxWidth: { page: '84rem' },
     },
   },

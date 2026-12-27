@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { useStudent } from '../hooks/useStudent'
 import { useToast } from '../components/Toast'
@@ -18,8 +18,6 @@ import { generatePlan } from '../lib/planner'
 import { STATUS, isDone } from '../lib/status'
 import { restoreMarks, saveMarks } from '../lib/store'
 
-const MapView = lazy(() => import('../views/MapView'))
-
 // In the order a student works: mark what's done, pick what's next, look ahead, check grades.
 const NAV = [
   { key: 'checklist', label: 'Checklist' },
@@ -27,7 +25,7 @@ const NAV = [
   { key: 'plan',      label: 'Plan' },
   { key: 'grades',    label: 'Grades' },
 ]
-const VIEWS = [...NAV.map(n => n.key), 'map']
+const VIEWS = NAV.map(n => n.key)
 const viewFromHash = () => {
   const key = window.location.hash.slice(1)
   return VIEWS.includes(key) ? key : 'checklist'
@@ -44,7 +42,7 @@ export default function Dashboard({ onChangeProgram }) {
   const { allSubjects, prerequisites, studentSubjects, eligible, progress } = useStudent()
 
   const [view, setView] = useState(viewFromHash)
-  const [mapFocus, setMapFocus] = useState(null)
+  const [pinned, setPinned] = useState(null) // subject whose connections are shown on the board
   const [openId, setOpenId] = useState(null)
   const [searching, setSearching] = useState(false)
   const [load, setLoad] = useState(() => new Set()) // subjects ticked for next term, kept while moving between pages
@@ -52,8 +50,8 @@ export default function Dashboard({ onChangeProgram }) {
   const [inOrderChoice, setInOrder] = useStored('plan-in-order', null)
   const cap = Number(capText) || 18
 
-  const go = useCallback((key, { focus = null } = {}) => {
-    setView(key); setMapFocus(focus); setOpenId(null)
+  const go = useCallback((key, { pin = null } = {}) => {
+    setView(key); setPinned(pin); setOpenId(null)
     if (window.location.hash.slice(1) !== key) window.history.pushState(null, '', `#${key}`)
     window.scrollTo(0, 0)
   }, [])
@@ -122,8 +120,7 @@ export default function Dashboard({ onChangeProgram }) {
   }
   const setGrade = (id, g) => mark([id], g <= PASSING_MAX ? 'passed' : g === 4 ? 'incomplete' : 'failed', undefined, String(g))
 
-  const context = { ...curriculum, cap: capText, setCap, setInOrder, mark, setGrade, openSubject: setOpenId, showOnMap: id => go('map', { focus: id }) }
-  const section = view === 'map' ? 'checklist' : view
+  const context = { ...curriculum, cap: capText, setCap, setInOrder, mark, setGrade, openSubject: setOpenId, showOnBoard: id => go('checklist', { pin: id }) }
 
   return (
     <CurriculumContext.Provider value={context}>
@@ -133,8 +130,8 @@ export default function Dashboard({ onChangeProgram }) {
           <Brand className="!text-xl lg:!text-2xl" />
           <nav aria-label="Main" className="hidden lg:flex self-stretch ml-10">
             {NAV.map(n => (
-              <button key={n.key} onClick={() => go(n.key)} aria-current={section === n.key ? 'page' : undefined}
-                className={`px-4 font-bold ${section === n.key ? 'bg-ground' : 'hover:underline underline-offset-4'}`}>{n.label}</button>
+              <button key={n.key} onClick={() => go(n.key)} aria-current={view === n.key ? 'page' : undefined}
+                className={`px-4 font-bold ${view === n.key ? 'bg-ground' : 'hover:underline underline-offset-4'}`}>{n.label}</button>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-4">
@@ -146,8 +143,7 @@ export default function Dashboard({ onChangeProgram }) {
       </header>
 
       <main id="main" tabIndex={-1} className="max-w-page mx-auto px-4 sm:px-8 pt-6 sm:pt-9 pb-28 lg:pb-16 outline-none">
-        {view === 'checklist' && <ChecklistView go={go} />}
-        {view === 'map' && <Suspense fallback={<p className="text-muted">Loading the map…</p>}><MapView key={mapFocus} initialFocus={mapFocus} go={go} /></Suspense>}
+        {view === 'checklist' && <ChecklistView go={go} pinned={pinned} setPinned={setPinned} />}
         {view === 'next' && <NextTermView load={load} setLoad={setLoad} go={go} />}
         {view === 'plan' && <PlanView go={go} setLoad={setLoad} />}
         {view === 'grades' && <GradesView />}
@@ -155,8 +151,8 @@ export default function Dashboard({ onChangeProgram }) {
 
       <nav aria-label="Main" className="no-print lg:hidden fixed z-40 bottom-0 inset-x-0 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-band border-t border-ink grid grid-cols-4">
         {NAV.map(n => (
-          <button key={n.key} onClick={() => go(n.key)} aria-current={section === n.key ? 'page' : undefined}
-            className={`font-bold ${section === n.key ? 'bg-ground' : ''}`}>{n.label}</button>
+          <button key={n.key} onClick={() => go(n.key)} aria-current={view === n.key ? 'page' : undefined}
+            className={`font-bold ${view === n.key ? 'bg-ground' : ''}`}>{n.label}</button>
         ))}
       </nav>
 

@@ -1,5 +1,7 @@
 # IrregSkolar
 
+**Live app: [irregskolar.vercel.app](https://irregskolar.vercel.app/)**
+
 A curriculum tracker for irregular UP students. Mark the subjects you've passed, see which ones you can take next, and plan the terms you have left. No account needed: everything stays in your browser.
 
 It comes with the UP Cebu BS Computer Science curriculum (2018). Other programs can be added by importing their study-plan PDF.
@@ -12,7 +14,8 @@ The app has four pages, in the order you'd use them.
 
 ### Checklist
 
-- See your whole curriculum on one sheet, with the subjects you can take next highlighted.
+- See your whole curriculum as a board of tiles. Passed subjects fill in, enrolled ones are half full, and the ones you can take next are outlined.
+- Hover over a subject on a wide screen to draw lines to everything it needs and opens. On a phone, open a subject and choose **Show these on the checklist**.
 - Choose a mark (passed, enrolled, credited, incomplete or failed), then tap subjects to apply it. **Pass all** marks the rest of a term at once and leaves failed and incomplete subjects alone.
 - Each change shows which subjects it opened and offers **Undo** for a few seconds.
 - Open a subject to set its final grade and see what it needs and what it opens.
@@ -38,7 +41,6 @@ The app has four pages, in the order you'd use them.
 
 ### Also included
 
-- **Prerequisite map:** trace what a subject needs and what it holds up. Open it from the checklist or a subject's details.
 - **Find a subject:** in the header, or press Ctrl/Cmd + K.
 - **Other programs:** import the PDF of a study plan and correct anything it misread before saving. Switch between programs from the menu; each keeps its own marks.
 - **Installable:** add it to a phone or computer from the menu. It then opens full screen and works offline, and offers new versions when they're ready.
@@ -54,7 +56,6 @@ The app has four pages, in the order you'd use them.
 | Motion | Motion (formerly Framer Motion) |
 | Type | Archivo, self-hosted |
 | Storage | The browser's local storage. There is no backend |
-| Graph | React Flow |
 | PDF parsing | pdf.js |
 | Theme toggle | shadcn/ui's mode toggle (Radix UI, Lucide icons) |
 | Install and offline | vite-plugin-pwa (Workbox) |
@@ -115,7 +116,7 @@ It doesn't know about class schedules, slots, which terms a subject is offered, 
 src/
   data/        the built-in BSCS curriculum
   pages/       program picker and the main app shell
-  views/       checklist, next term, plan, grades, and map
+  views/       checklist, next term, plan, and grades
   components/  shared pieces: subject rows, details panel, search, calculators, import
   lib/         local storage, eligibility, planning, grade maths, and file parsing
   hooks/       the student's data and backups

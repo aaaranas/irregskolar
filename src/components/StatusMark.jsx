@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { motion } from 'motion/react'
-import { cssColor, STATUS } from '../lib/status'
+import { STATUS } from '../lib/status'
 
 /** True once `value` differs from what it was on first render, so marks only animate when they change. */
 export function useChanged(value) {
@@ -10,25 +10,32 @@ export function useChanged(value) {
   return changed.current
 }
 
-/** A printed checkbox with a pen mark in it. The mark's shape changes with status, not only its colour. */
-export function StatusMark({ status = 'locked', size = 20, className = '' }) {
+const INK = 'rgb(var(--ink))', MUTED = 'rgb(var(--muted))', SURFACE = 'rgb(var(--surface))', FAILED = 'rgb(var(--failed))'
+const BOX = {
+  passed:     { fill: INK, stroke: INK },
+  waived:     { fill: MUTED, stroke: MUTED },
+  enrolled:   { fill: SURFACE, stroke: INK },
+  incomplete: { fill: SURFACE, stroke: INK, strokeDasharray: '3 2.4' },
+  failed:     { fill: SURFACE, stroke: FAILED },
+  eligible:   { fill: SURFACE, stroke: INK },
+  locked:     { fill: 'rgb(var(--line))', stroke: 'rgb(var(--line))' },
+}
+
+/** A small version of a subject tile. Fill, outline and glyph all change with status, so it never relies on colour. */
+export function StatusMark({ status = 'locked', size = 20 }) {
   const changed = useChanged(status)
-  const c = cssColor(status)
-  const pen = {
-    fill: 'none', stroke: c, strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round',
-    initial: changed ? { pathLength: 0 } : false, animate: { pathLength: 1 }, transition: { duration: 0.22, ease: 'easeOut' },
+  const line = {
+    fill: 'none', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round',
+    initial: changed ? { pathLength: 0 } : false, animate: { pathLength: 1 }, transition: { duration: 0.2, ease: 'easeOut' },
   }
-  const open = status === 'eligible'
   return (
-    <svg viewBox="0 0 20 20" width={size} height={size} className={`shrink-0 overflow-visible ${className}`} role="img" aria-label={STATUS[status]?.label}>
-      <rect x="2" y="3" width="15" height="15" rx="1" fill={open ? c : 'rgb(var(--surface))'}
-        stroke={open ? 'rgb(var(--ink))' : 'rgb(var(--muted))'} strokeOpacity={status === 'locked' ? 0.6 : 1} strokeWidth={open ? 2 : 1.4} />
+    <svg viewBox="0 0 20 20" width={size} height={size} className="shrink-0" role="img" aria-label={STATUS[status]?.label}>
+      <rect x="2" y="2" width="16" height="16" rx="2.5" strokeWidth="2" {...BOX[status]} />
       <g key={status}>
-        {status === 'passed' && <motion.path d="M4.5 10.5 8.5 15 19 1.5" {...pen} />}
-        {status === 'waived' && <motion.path d="M5 15.5 14.5 5.5M9.5 15.5 14.5 10.5" {...pen} strokeWidth={2.4} />}
-        {status === 'enrolled' && <motion.circle cx="9.5" cy="10.5" r="3" {...pen} strokeWidth={3.4} />}
-        {status === 'incomplete' && <motion.path d="M5.5 10.5h8" {...pen} />}
-        {status === 'failed' && <motion.path d="M4 5 16 17M16.5 4 3.5 17" {...pen} />}
+        {status === 'passed' && <motion.path d="m6 10.4 2.8 2.8L14 7.2" stroke={SURFACE} {...line} />}
+        {status === 'waived' && <motion.path d="M6.5 13.5l7-7" stroke={SURFACE} {...line} />}
+        {status === 'enrolled' && <path d="M3 10.5h14V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill={INK} opacity="0.55" />}
+        {status === 'failed' && <motion.path d="m6.8 6.8 6.4 6.4M13.2 6.8l-6.4 6.4" stroke={FAILED} {...line} />}
       </g>
     </svg>
   )

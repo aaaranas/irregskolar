@@ -27,7 +27,7 @@ function LinkedSubjects({ title, empty, subjects, onOpen, statusOf }) {
 
 /** Everything about one subject: status, grade, what it needs and what waits on it. */
 export function SubjectSheet({ subjectId, onClose }) {
-  const { byId, records, statusOf, needs, opens, waiting, mark, setGrade, openSubject, showOnMap } = useCurriculum()
+  const { byId, records, statusOf, needs, opens, waiting, mark, setGrade, openSubject, showOnBoard } = useCurriculum()
   const subject = byId.get(subjectId)
   if (!subject) return null
 
@@ -83,7 +83,7 @@ export function SubjectSheet({ subjectId, onClose }) {
         <LinkedSubjects title="Needs" empty="No prerequisites." subjects={needed} onOpen={openSubject} statusOf={statusOf} />
         <LinkedSubjects title={waitCount > 0 ? `Opens next (${waitCount} depend on it in all)` : 'Opens next'}
           empty="Nothing waits on this subject." subjects={opens(subjectId)} onOpen={openSubject} statusOf={statusOf} />
-        <button onClick={() => showOnMap(subjectId)} className="link">See it on the map</button>
+        <button onClick={() => showOnBoard(subjectId)} className="link">Show these on the checklist</button>
       </div>
     </Dialog>
   )

@@ -28,7 +28,7 @@ export default function StartPage({ onDone }) {
             <h1 className="title">What are you studying?</h1>
             <p className="mt-3 max-w-[58ch]">{returning
               ? 'Your marks in each program are kept, so you can switch back.'
-              : <>Tick off what you've passed, and IrregSkolar <span className="bg-mark text-on-mark px-1">highlights</span> what you can take next and plans the terms you have left. No account needed.</>}</p>
+              : <>Tick off what you've passed, and IrregSkolar shows what you can take next and plans the terms you have left. No account needed.</>}</p>
             <ul className="mt-7 border-t border-ink">
               {[...BUILT_IN, ...data.programs].map(p => (
                 <li key={p.id} className="border-b border-line">
