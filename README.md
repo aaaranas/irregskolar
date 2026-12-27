@@ -23,12 +23,12 @@ The app has four pages, in the order you'd use them.
 ### Next term
 
 - Subjects you have the prerequisites for, with the ones that hold up the most other subjects first.
-- Tick your load, or let the app fill it to your unit limit (18 unless you change it).
+- Tap tiles to build your load, or let the app fill it to your unit limit (18 unless you change it).
 - Enter final grades for the subjects you're taking now. The grade sets the status: up to 3.00 is passed, 4.00 is incomplete and 5.00 is failed.
 
 ### Plan
 
-- A term-by-term schedule of everything you have left, within your unit limit.
+- A term-by-term board of everything you have left, within your unit limit. Hover over a subject to see its connections.
 - **What if I fail?** shows which subjects would move and whether you'd need extra terms.
 - Use the first term as your next load, copy the plan as text, or print it.
 

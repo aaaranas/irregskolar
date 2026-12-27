@@ -9,7 +9,8 @@ export function Connections({ board, links }) {
     function measure() {
       const origin = node.getBoundingClientRect()
       const box = new Map([...node.querySelectorAll('[data-tile]')].map(tile => [tile.dataset.tile, tile.getBoundingClientRect()]))
-      setPaths(links.map(({ from, to, direct }) => {
+      // The plan leaves out finished subjects, so a link can have an end that isn't on the board.
+      setPaths(links.filter(l => box.has(l.from) && box.has(l.to)).map(({ from, to, direct }) => {
         const a = box.get(from), b = box.get(to)
         const x1 = a.right - origin.left, y1 = a.top + a.height / 2 - origin.top
         const x2 = b.left - origin.left, y2 = b.top + b.height / 2 - origin.top

@@ -1,27 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Connections } from '../components/Connections'
 import { StatusMark } from '../components/StatusMark'
 import { SubjectTile } from '../components/SubjectTile'
-import { getChain } from '../lib/eligibility'
+import { TraceSummary } from '../components/TraceSummary'
 import { PICKABLE, STATUS, isDone, termLabel } from '../lib/status'
 import { useBackup } from '../hooks/useBackup'
+import { useTrace } from '../hooks/useTrace'
+import { useWide } from '../hooks/useWide'
 import { useCurriculum } from './CurriculumContext'
 
 const YEARS = ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year']
 const semLabel = s => (s === 3 ? 'Midyear' : s === 1 ? '1st sem' : s === 2 ? '2nd sem' : 'Any term')
 const PENS = PICKABLE.filter(p => p.value)
-
-/** Wide screens fit one column per term, with lines between subjects. Narrower ones stack the terms. */
-function useWide() {
-  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1280px)').matches)
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 1280px)')
-    const update = () => setWide(query.matches)
-    query.addEventListener('change', update)
-    return () => query.removeEventListener('change', update)
-  }, [])
-  return wide
-}
 
 function PenPicker({ pen, setPen }) {
   const option = (value, label, mark) => (
@@ -40,45 +30,23 @@ function PenPicker({ pen, setPen }) {
   )
 }
 
-/** The subjects a traced subject needs and opens, however many steps away, and the links between them. */
-function useTrace(id, prerequisites, byId) {
-  return useMemo(() => {
-    if (!byId.has(id)) return null
-    const before = getChain(id, prerequisites, 'before'), after = getChain(id, prerequisites, 'after')
-    const links = []
-    for (const { required_subject_id: from, subject_id: to } of prerequisites) {
-      const inside = side => (side.has(from) || from === id) && (side.has(to) || to === id)
-      if (inside(before) || inside(after)) links.push({ from, to, direct: from === id || to === id })
-    }
-    return { id, before, after, links, has: other => other === id || before.has(other) || after.has(other) }
-  }, [id, prerequisites, byId])
-}
-
 export function ChecklistView({ go, pinned, setPinned }) {
-  const { terms, allSubjects, prerequisites, byId, statusOf, records, openSubject, mark, ranked, remainingUnits, totalUnits, termsLeft } = useCurriculum()
+  const { terms, allSubjects, statusOf, records, openSubject, mark, ranked, remainingUnits, totalUnits, termsLeft } = useCurriculum()
   const wide = useWide()
   const backup = useBackup()
   const board = useRef(null)
-  const hoverTimer = useRef(0)
-  const [hovered, setHovered] = useState(null)
   const fresh = Object.keys(records).length === 0
   // A student with nothing marked is here to mark things, so hand them the pen.
   const [pen, setPen] = useState(fresh ? 'passed' : 'details')
   const enrolledNow = Object.values(records).some(r => r.status === 'enrolled')
   const finished = remainingUnits === 0
-  const trace = useTrace(hovered ?? pinned, prerequisites, byId)
+  // Tracing is for looking around; while marking, it would only get in the way.
+  const { trace, events, hovering } = useTrace({ enabled: wide && pen === 'details', pinned })
 
   useEffect(() => {
     if (pinned) board.current.querySelector(`[data-tile="${CSS.escape(pinned)}"]`)?.scrollIntoView({ block: 'center' })
   }, [pinned])
-  useEffect(() => () => clearTimeout(hoverTimer.current), [])
-
-  // Tracing is for looking around; while marking, it would only get in the way.
-  const look = (id, wait = 0) => {
-    clearTimeout(hoverTimer.current)
-    if (wide && pen === 'details') hoverTimer.current = setTimeout(() => setHovered(id), wait)
-  }
-  const choosePen = next => { setPen(next); setHovered(null); setPinned(null) }
+  const choosePen = next => { setPen(next); setPinned(null) }
 
   const tap = s => {
     if (pen === 'details') return openSubject(s.id)
@@ -89,9 +57,7 @@ export function ChecklistView({ go, pinned, setPinned }) {
   const tile = s => (
     <li key={s.id} className={trace?.has(s.id) ? 'relative z-20' : ''}>
       <SubjectTile subject={s} status={statusOf(s.id)} grade={records[s.id]?.grade} action={action(s)}
-        dim={trace && !trace.has(s.id)} focus={trace?.id === s.id} onClick={() => tap(s)}
-        onPointerEnter={e => e.pointerType === 'mouse' && look(s.id, 120)} onPointerLeave={() => look(null, 80)}
-        onFocus={e => e.target.matches(':focus-visible') && look(s.id)} onBlur={() => look(null)} />
+        dim={trace && !trace.has(s.id)} focus={trace?.id === s.id} onClick={() => tap(s)} {...events(s.id)} />
     </li>
   )
 
@@ -132,9 +98,8 @@ export function ChecklistView({ go, pinned, setPinned }) {
         <PenPicker pen={pen} setPen={choosePen} />
         {(trace || (wide && pen === 'details')) && (
           <p className="mt-1.5 text-muted" aria-live="polite">
-            {trace ? <><strong className="text-ink">{byId.get(trace.id).code}</strong> needs {trace.before.size} and opens {trace.after.size}, counting every step.</>
-              : 'Hover over a subject to see what it needs and what it opens.'}
-            {pinned && !hovered && <button onClick={() => setPinned(null)} className="link ml-3">Show everything</button>}
+            <TraceSummary trace={trace} />
+            {pinned && !hovering && <button onClick={() => setPinned(null)} className="link ml-3">Show everything</button>}
           </p>
         )}
       </div>
