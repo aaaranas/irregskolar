@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { POINT_GRADES } from '../lib/grades'
 import { useCurriculum } from './CurriculumContext'
 
@@ -29,7 +28,6 @@ function CurrentTerm({ subjects }) {
 
 export function NextTermView({ load, setLoad, go }) {
   const { allSubjects, statusOf, ranked, waiting, openSubject, mark, cap, setCap } = useCurriculum()
-  const [saving, setSaving] = useState(false)
   const current = allSubjects.filter(s => statusOf(s.id) === 'enrolled')
   const chosen = ranked.filter(s => load.has(s.id))
   const units = sum(chosen)
@@ -42,10 +40,9 @@ export function NextTermView({ load, setLoad, go }) {
     for (const s of ranked) if (!next.has(s.id) && total + (s.units || 0) <= (Number(cap) || 18)) { next.add(s.id); total += s.units || 0 }
     setLoad(next)
   }
-  async function save() {
-    setSaving(true)
-    if (await mark(chosen.map(s => s.id), 'enrolled', `${units} units`)) setLoad(new Set())
-    setSaving(false)
+  function save() {
+    mark(chosen.map(s => s.id), 'enrolled', `${units} units`)
+    setLoad(new Set())
   }
 
   return (
@@ -101,7 +98,7 @@ export function NextTermView({ load, setLoad, go }) {
               </label>
             </div>
             <div className="flex lg:flex-col gap-2 mt-2 lg:mt-4">
-              <button onClick={save} disabled={!chosen.length || saving} className="btn-main flex-1">{saving ? 'Saving…' : 'Mark as enrolled'}</button>
+              <button onClick={save} disabled={!chosen.length} className="btn-main flex-1">Mark as enrolled</button>
               <button onClick={fill} disabled={units >= cap} className="btn-plain bg-surface flex-1">Fill it for me</button>
             </div>
           </aside>

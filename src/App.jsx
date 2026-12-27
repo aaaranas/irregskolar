@@ -1,14 +1,32 @@
-import { useAuth } from './hooks/useAuth'
-import LoginPage from './pages/LoginPage'
-import OnboardingPage from './pages/OnboardingPage'
+import { useState } from 'react'
+import StartPage from './pages/StartPage'
 import Dashboard from './pages/Dashboard'
-import { Loader } from './components/Loader'
+import { useStore } from './hooks/useStudent'
+import { downloadBackup } from './lib/store'
 
 export default function App() {
-  const { session, needsOnboarding, loading, refreshStudent } = useAuth()
+  const { data, saved } = useStore()
+  const [choosing, setChoosing] = useState(false)
 
-  if (loading) return <Loader>Signing you in…</Loader>
-  if (!session) return <LoginPage />
-  if (needsOnboarding) return <OnboardingPage userId={session.user.id} onComplete={refreshStudent} />
-  return <Dashboard />
+  function finishChoosing() {
+    setChoosing(false)
+    window.history.replaceState(null, '', '#checklist')
+    window.scrollTo(0, 0)
+    // Ask the browser not to clear this site's data when space runs low.
+    navigator.storage?.persist?.().catch(() => {})
+  }
+
+  return (
+    <>
+      {!saved && (
+        <p role="alert" className="no-print bg-failed text-surface px-4 sm:px-8 py-2.5">
+          <strong>This browser isn't saving your changes.</strong> Storage is full or blocked, often by private browsing.{' '}
+          <button onClick={downloadBackup} className="font-bold underline underline-offset-4">Save a backup</button> before you close this tab.
+        </p>
+      )}
+      {!data.programId || choosing
+        ? <StartPage onDone={finishChoosing} />
+        : <Dashboard key={data.programId} onChangeProgram={() => { setChoosing(true); window.scrollTo(0, 0) }} />}
+    </>
+  )
 }

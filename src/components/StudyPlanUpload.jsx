@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { supabase } from '../lib/supabaseClient'
+import { addProgram, getState } from '../lib/store'
 import { useToast } from './Toast'
 import { Icon } from './Icon'
 
@@ -19,22 +19,13 @@ const blankRow = () => withId({
 })
 
 /**
- * Upload a study-plan PDF, review/edit the auto-parsed subjects, then save the
- * subjects (+ prerequisites) to Supabase.
- *
- * If `existingProgram` is given, subjects are added to that program. Otherwise a
- * brand-new program is created from the name/code fields in the review step.
- *
- * @param {{
- *   onSaved: (programId: string) => void,
- *   onCancel?: () => void,
- *   existingProgram?: { id: string, name: string, code: string } | null,
- * }} props
+ * Upload a study-plan PDF, check the subjects read from it, then save them as a program in this browser.
+ * @param {{ onSaved: () => void, onCancel: () => void }} props
  */
-export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = null }) {
+export default function StudyPlanUpload({ onSaved, onCancel }) {
   const toast = useToast()
   const fileRef = useRef(null)
-  const [step, setStep] = useState('upload') // 'upload' | 'review' | 'saving'
+  const [step, setStep] = useState('upload') // 'upload' | 'review'
   const [parsing, setParsing] = useState(false)
   const [error, setError] = useState('')
   const [warnings, setWarnings] = useState([])
@@ -52,8 +43,8 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
       // Lazy-load pdf.js (~700 kB) only when a file is actually uploaded.
       const { parseStudyPlanPdf } = await import('../lib/pdfParser')
       const { programName: name, subjects, warnings } = await parseStudyPlanPdf(file)
-      setProgramName(existingProgram?.name || name)
-      setProgramCode(existingProgram?.code || suggestCode(name))
+      setProgramName(name)
+      setProgramCode(suggestCode(name))
       setRows(subjects.length ? subjects.map(withId) : [blankRow()])
       setWarnings(warnings)
       setStep('review')
@@ -75,7 +66,7 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
     setRows(rs => [...rs, blankRow()])
   }
 
-  async function handleSave() {
+  function handleSave() {
     setError('')
     const cleanRows = rows
       .map(r => ({
@@ -88,8 +79,8 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
       }))
       .filter(r => r.code && r.title)
 
-    if (!existingProgram && !programName.trim()) return setError('Please give the program a name.')
-    if (!existingProgram && !programCode.trim()) return setError('Please give the program a short code (e.g. BSCS).')
+    if (!programName.trim()) return setError('Please give the program a name.')
+    if (!programCode.trim()) return setError('Please give the program a short code (e.g. BSCS).')
     if (cleanRows.length === 0) return setError('Add at least one subject before saving.')
 
     const codes = cleanRows.map(r => r.code.toLowerCase())
@@ -97,65 +88,16 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
       return setError('Two or more subjects share the same code. Codes must be unique.')
     }
 
-    setStep('saving')
-    try {
-      const totalUnits = cleanRows.reduce((sum, r) => sum + r.units, 0)
-
-      // 1. Create the program (or reuse the existing one we're importing into).
-      let programId
-      if (existingProgram) {
-        programId = existingProgram.id
-        await supabase.from('programs').update({ total_units: totalUnits }).eq('id', programId)
-      } else {
-        const { data: program, error: e1 } = await supabase
-          .from('programs')
-          .insert({ code: programCode.trim(), name: programName.trim(), total_units: totalUnits })
-          .select('id')
-          .single()
-        if (e1) throw e1
-        programId = program.id
-      }
-
-      // 2. Insert all subjects.
-      const { data: inserted, error: e2 } = await supabase
-        .from('subjects')
-        .insert(
-          cleanRows.map(r => ({
-            program_id: programId,
-            code: r.code,
-            title: r.title,
-            units: r.units,
-            year_level: r.year_level,
-            semester: r.semester,
-          }))
-        )
-        .select('id, code')
-      if (e2) throw e2
-
-      // 3. Resolve prerequisite codes -> ids and insert the pairs.
-      const idByCode = new Map(inserted.map(s => [s.code.toLowerCase(), s.id]))
-      const prereqRows = []
-      for (const r of cleanRows) {
-        const subjectId = idByCode.get(r.code.toLowerCase())
-        for (const pc of r.prereqCodes || []) {
-          const reqId = idByCode.get(String(pc).toLowerCase().trim())
-          if (reqId && reqId !== subjectId) {
-            prereqRows.push({ subject_id: subjectId, required_subject_id: reqId })
-          }
-        }
-      }
-      if (prereqRows.length > 0) {
-        const { error: e3 } = await supabase.from('prerequisites').insert(prereqRows)
-        if (e3) throw e3
-      }
-
-      toast(`Imported ${cleanRows.length} subjects into ${programName.trim() || existingProgram?.name}`)
-      onSaved(programId)
-    } catch (err) {
-      console.error('Save study plan error:', err)
-      setError(err.message || 'Failed to save the study plan.')
-      setStep('review')
-    }
+    // Prerequisites can only point at subjects in this plan.
+    const codeOf = new Map(cleanRows.map(r => [r.code.toLowerCase(), r.code]))
+    const prerequisites = cleanRows.flatMap(r => [...new Set((r.prereqCodes || []).map(c => codeOf.get(String(c).toLowerCase().trim())))]
+      .filter(c => c && c !== r.code).map(c => [r.code, c]))
+    addProgram({
+      code: programCode, name: programName.trim(), prerequisites,
+      subjects: cleanRows.map(r => [r.code, r.title, r.units, r.year_level, r.semester]),
+    })
+    toast(`Imported ${cleanRows.length} subjects.`)
+    onSaved()
   }
 
   // ---- Upload step ----
@@ -176,16 +118,13 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
           className="hidden"
         />
         {error && <p role="alert" className="font-bold text-failed">{error}</p>}
-        {onCancel && (
-          <button onClick={onCancel} className="btn-plain">
-            Cancel
-          </button>
-        )}
+        <button onClick={onCancel} className="btn-plain">Cancel</button>
       </div>
     )
   }
 
   // ---- Review / save step ----
+  const replaces = getState().data.programs.some(p => p.id === `my-${programCode.trim().toUpperCase()}`)
   const totalUnits = rows.reduce((sum, r) => sum + (Number(r.units) || 0), 0)
   return (
     <div className="space-y-5">
@@ -203,34 +142,29 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
         </p>
       ))}
 
-      {existingProgram ? (
-        <p className="text-muted">
-          Adding these subjects to <span className="font-bold text-ink">{existingProgram.name}</span>.
-        </p>
-      ) : (
-        <div className="grid sm:grid-cols-[2fr_1fr] gap-3">
-          <div>
-            <label htmlFor="program-name" className="block font-bold mb-1">Program name</label>
-            <input
-              id="program-name"
-              value={programName}
-              onChange={e => setProgramName(e.target.value)}
-              placeholder="Bachelor of Science in Computer Science"
-              className="field"
-            />
-          </div>
-          <div>
-            <label htmlFor="program-code" className="block font-bold mb-1">Short code</label>
-            <input
-              id="program-code"
-              value={programCode}
-              onChange={e => setProgramCode(e.target.value)}
-              placeholder="BSCS"
-              className="field"
-            />
-          </div>
+      <div className="grid sm:grid-cols-[2fr_1fr] gap-3">
+        <div>
+          <label htmlFor="program-name" className="block font-bold mb-1">Program name</label>
+          <input
+            id="program-name"
+            value={programName}
+            onChange={e => setProgramName(e.target.value)}
+            placeholder="Bachelor of Science in Computer Science"
+            className="field"
+          />
         </div>
-      )}
+        <div>
+          <label htmlFor="program-code" className="block font-bold mb-1">Short code</label>
+          <input
+            id="program-code"
+            value={programCode}
+            onChange={e => setProgramCode(e.target.value)}
+            placeholder="BSCS"
+            className="field"
+          />
+        </div>
+      </div>
+      {replaces && <p className="text-muted">This replaces the {programCode.trim().toUpperCase()} plan you imported before. Marks stay on subjects whose code hasn't changed.</p>}
 
       <div className="border border-line rounded-sheet overflow-hidden">
         <div className="overflow-x-auto max-h-[55vh] overflow-y-auto">
@@ -338,12 +272,11 @@ export default function StudyPlanUpload({ onSaved, onCancel, existingProgram = n
       {error && <p role="alert" className="font-bold text-failed">{error}</p>}
 
       <div className="flex gap-3">
-        <button onClick={handleSave} disabled={step === 'saving'} className="btn-main flex-1">
-          {step === 'saving' ? 'Saving…' : `Save ${rows.length} subjects`}
+        <button onClick={handleSave} className="btn-main flex-1">
+          Save {rows.length} subjects
         </button>
         <button
           onClick={() => { setStep('upload'); setRows([]); setError(''); setWarnings([]) }}
-          disabled={step === 'saving'}
           className="btn-plain"
         >
           Choose another PDF

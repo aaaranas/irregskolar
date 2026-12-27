@@ -1,6 +1,6 @@
 # IrregSkolar
 
-A curriculum tracker for irregular UP students. Mark the subjects you've passed, see which ones you can take next, and plan the terms you have left.
+A curriculum tracker for irregular UP students. Mark the subjects you've passed, see which ones you can take next, and plan the terms you have left. No account needed: everything stays in your browser.
 
 It comes with the UP Cebu BS Computer Science curriculum (2018). Other programs can be added by importing their study-plan PDF.
 
@@ -40,8 +40,8 @@ The app has four pages, in the order you'd use them.
 
 - **Prerequisite map:** trace what a subject needs and what it holds up. Open it from the checklist or a subject's details.
 - **Find a subject:** in the header, or press Ctrl/Cmd + K.
-- **Study-plan import:** in the menu under your name. Check and correct every subject before saving.
-- A sample checklist on the sign-in page that works without an account.
+- **Other programs:** import the PDF of a study plan and correct anything it misread before saving. Switch between programs from the menu; each keeps its own marks.
+- **Backup file:** save your data from the menu and open it on another device.
 - Phone and desktop layouts, light and dark themes, and reduced-motion support.
 
 ## Tech Stack
@@ -52,7 +52,7 @@ The app has four pages, in the order you'd use them.
 | Styling | Tailwind CSS, with colour tokens in `src/index.css` |
 | Motion | Motion (formerly Framer Motion) |
 | Type | Archivo, self-hosted |
-| Backend / Auth | Supabase (Postgres + Auth + RLS) |
+| Storage | The browser's local storage. There is no backend |
 | Graph | React Flow |
 | PDF parsing | pdf.js |
 
@@ -66,55 +66,36 @@ cd irregskolar
 npm install
 ```
 
-### 2. Set up Supabase
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** and run `supabase/schema.sql` to create all tables and RLS policies.
-3. Run `supabase/seed_bscs.sql` to load the BS Computer Science curriculum. Skip this if you'll import your own study plan.
-
-> **Warning:** run the seed only once. Running it again replaces the BSCS curriculum and erases every student's marks and grades for it.
-
-### 3. Configure environment variables
-
-```bash
-cp .env.example .env
-```
-
-Fill in your Supabase project URL and anon key:
-
-```env
-VITE_SUPABASE_URL=https://<your-project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<your-anon-key>
-```
-
-### 4. Run locally
+### 2. Run locally
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173), create an account, and choose your program. By default, Supabase emails a confirmation link before the first sign-in.
+Open [http://localhost:5173](http://localhost:5173).
 
-## Database Schema
+### 3. Put it online
 
-```
-programs          — degree programs (e.g. BSCS, BSMATH)
-subjects          — courses belonging to a program
-prerequisites     — prerequisite pairs (subject → required subject)
-students          — student profiles linked to Supabase Auth users
-student_subjects  — per-student subject history (passed / failed / enrolled / waived / incomplete)
-```
+`npm run build` writes a static site to `dist/`. Any static host can serve it, with no environment variables or database. It expects to be at the root of its domain.
 
-Row Level Security limits each student to their own `students` and `student_subjects` rows.
+## Where Your Data Lives
 
-Curriculum data (`programs`, `subjects`, `prerequisites`) is shared. Anyone can read it, and **any signed-in user can change it**, because the study-plan import needs to. Restrict those policies to an admin role before opening the app to many students.
+Marks, grades and imported study plans are saved in local storage, in one browser on one device. Nothing you enter is sent to a server.
+
+- **Devices don't sync.** To move, use **Save a backup** in the menu, then **Open a backup** on the other device. Opening one replaces what's there.
+- **Browsers can delete it.** Clearing site data removes everything, and Safari may do so after about a week without a visit. Keep a backup.
+- **Anyone using the same browser can see it.** On a shared computer, choose **Erase everything** when you're done.
+
+## Editing the BSCS Curriculum
+
+The built-in curriculum is in `src/data/bscs.js`. Marks are stored by subject code, so renaming a code drops the marks students have on it.
 
 ## How It Decides
 
 A subject is **available** when:
 
-- every prerequisite is `passed` or `waived` (shown as "Credited"), **and**
-- the subject itself isn't `passed`, `waived` or `enrolled`.
+- every prerequisite is passed or credited, **and**
+- the subject itself isn't passed, credited or enrolled.
 
 Failed and incomplete subjects become available again. Available subjects are ranked by how many unfinished subjects depend on them, directly or further down the line.
 
@@ -126,12 +107,12 @@ It doesn't know about class schedules, slots, which terms a subject is offered, 
 
 ```
 src/
-  pages/       sign-in, first-time setup, and the main app shell
+  data/        the built-in BSCS curriculum
+  pages/       program picker and the main app shell
   views/       checklist, next term, plan, grades, and map
   components/  shared pieces: subject rows, details panel, search, calculators, import
-  lib/         eligibility, planning, grade maths, and file parsing
-  hooks/       sign-in state and loading/saving a student's records
-supabase/      database schema and the BSCS curriculum
+  lib/         local storage, eligibility, planning, grade maths, and file parsing
+  hooks/       the student's data and backups
 ```
 
 ## Scripts

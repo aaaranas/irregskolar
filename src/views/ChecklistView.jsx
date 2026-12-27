@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { StatusMark } from '../components/StatusMark'
 import { SubjectRow } from '../components/SubjectRow'
 import { PICKABLE, STATUS, isDone, termLabel } from '../lib/status'
+import { useBackup } from '../hooks/useBackup'
 import { useCurriculum } from './CurriculumContext'
 
 const YEARS = ['First year', 'Second year', 'Third year', 'Fourth year', 'Fifth year']
@@ -40,6 +41,7 @@ function PenPicker({ pen, setPen }) {
 export function ChecklistView({ go }) {
   const { terms, allSubjects, statusOf, records, openSubject, mark, ranked, remainingUnits, totalUnits, termsLeft } = useCurriculum()
   const wide = useWide()
+  const backup = useBackup()
   const fresh = Object.keys(records).length === 0
   // A student with nothing marked is here to mark things, so hand them the pen.
   const [pen, setPen] = useState(fresh ? 'passed' : 'details')
@@ -121,6 +123,7 @@ export function ChecklistView({ go }) {
         </div>
       )}
       <p className="mt-4 text-muted">{allSubjects.length} subjects, {totalUnits} units in all. <button className="link" onClick={() => go('map')}>See how they connect</button></p>
+      {!fresh && <p className="mt-1 text-muted">Saved in this browser only. <button className="link" onClick={backup.save}>Save a backup</button> to keep a copy or move to another device.</p>}
     </div>
   )
 }

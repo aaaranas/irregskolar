@@ -25,7 +25,7 @@ export function ToastProvider({ children }) {
           {message && (
             <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}
               className="pointer-events-auto flex items-center gap-5 max-w-xl bg-ink text-surface rounded pl-4 pr-2 py-1.5">
-              <p className="py-1.5 leading-snug">{message.error && <strong>Not saved. </strong>}{message.text}</p>
+              <p className="py-1.5 leading-snug">{message.error && <strong>Problem: </strong>}{message.text}</p>
               <button onClick={() => { message.undo?.(); close() }} className="px-3 py-2 font-bold underline underline-offset-4">{message.undo ? 'Undo' : 'Close'}</button>
             </motion.div>
           )}
