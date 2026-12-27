@@ -43,7 +43,7 @@ The app has four pages, in the order you'd use them.
 - **Other programs:** import the PDF of a study plan and correct anything it misread before saving. Switch between programs from the menu; each keeps its own marks.
 - **Installable:** add it to a phone or computer from the menu. It then opens full screen and works offline, and offers new versions when they're ready.
 - **Backup file:** save your data from the menu and open it on another device.
-- Phone and desktop layouts, light and dark themes, and reduced-motion support.
+- Phone and desktop layouts, light, dark and system themes, and reduced-motion support.
 
 ## Tech Stack
 
@@ -56,6 +56,7 @@ The app has four pages, in the order you'd use them.
 | Storage | The browser's local storage. There is no backend |
 | Graph | React Flow |
 | PDF parsing | pdf.js |
+| Theme toggle | shadcn/ui's mode toggle (Radix UI, Lucide icons) |
 | Install and offline | vite-plugin-pwa (Workbox) |
 
 ## Getting Started

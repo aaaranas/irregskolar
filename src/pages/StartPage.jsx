@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BackupPicker } from '../components/BackupPicker'
 import { Brand } from '../components/Brand'
+import { ModeToggle } from '../components/ModeToggle'
 import StudyPlanUpload from '../components/StudyPlanUpload'
 import { useInstall } from '../hooks/useInstall'
 import { useStore } from '../hooks/useStudent'
@@ -15,7 +16,7 @@ export default function StartPage({ onDone }) {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-band"><div className="max-w-page mx-auto px-4 sm:px-8 h-14 lg:h-16 flex items-center"><Brand className="!text-xl lg:!text-2xl" /></div></header>
+      <header className="bg-band"><div className="max-w-page mx-auto px-4 sm:px-8 h-14 lg:h-16 flex items-center justify-between"><Brand className="!text-xl lg:!text-2xl" /><ModeToggle /></div></header>
       <main className="max-w-page mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-16">
         {importing ? (
           <div className="max-w-4xl space-y-5">

@@ -4,6 +4,7 @@ import { useStudent } from '../hooks/useStudent'
 import { useToast } from '../components/Toast'
 import { Brand } from '../components/Brand'
 import { Menu } from '../components/Menu'
+import { ModeToggle } from '../components/ModeToggle'
 import { SubjectSheet } from '../components/SubjectSheet'
 import { SubjectSearch } from '../components/SubjectSearch'
 import { CurriculumContext } from '../views/CurriculumContext'
@@ -137,7 +138,8 @@ export default function Dashboard({ onChangeProgram }) {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-4">
-            <button onClick={() => setSearching(true)} title="Ctrl K" className="h-10 px-2 font-bold hover:underline underline-offset-4">Find<span className="hidden sm:inline"> a subject</span></button>
+            <button onClick={() => setSearching(true)} title="Ctrl K" className="h-10 px-1 sm:px-2 font-bold hover:underline underline-offset-4">Find<span className="hidden sm:inline"> a subject</span></button>
+            <ModeToggle />
             <Menu onChangeProgram={onChangeProgram} />
           </div>
         </div>

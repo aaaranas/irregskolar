@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { BackupPicker } from './BackupPicker'
 import { useBackup } from '../hooks/useBackup'
 import { useInstall } from '../hooks/useInstall'
-import { setTheme } from '../lib/theme'
 
 export function Menu({ onChangeProgram }) {
   const [open, setOpen] = useState(false)
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const root = useRef(null)
   const backup = useBackup()
   const install = useInstall()
@@ -20,10 +18,6 @@ export function Menu({ onChangeProgram }) {
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key) }
   }, [open])
 
-  function toggleTheme() {
-    setTheme(!dark)
-    setDark(!dark)
-  }
   const item = 'block w-full text-left px-4 py-2.5 hover:bg-sunken'
   const pick = action => () => { setOpen(false); action() }
 
@@ -39,7 +33,6 @@ export function Menu({ onChangeProgram }) {
           <button className={item} onClick={pick(backup.save)}>Save a backup</button>
           <BackupPicker className={item} onPicked={() => setOpen(false)}>Open a backup</BackupPicker>
           <button className={`${item} border-t border-line`} onClick={pick(onChangeProgram)}>Change or import program</button>
-          <button className={item} onClick={toggleTheme}>{dark ? 'Use light theme' : 'Use dark theme'}</button>
           <button className={`${item} border-t border-line text-failed`} onClick={pick(backup.erase)}>Erase everything</button>
         </div>
       )}
