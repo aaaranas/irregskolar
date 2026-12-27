@@ -12,7 +12,7 @@ export function useBackup() {
     toast(text, before.programId ? { undo: () => replaceAll(before) } : undefined)
   }
   return {
-    save() { downloadBackup(); toast('Backup downloaded. Open it in IrregSkolar on any device.') },
+    async save() { if (await downloadBackup()) toast('Backup saved. Open it in IrregSkolar on any device.') },
     async open(file) {
       if (!file) return
       try {

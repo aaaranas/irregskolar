@@ -37,9 +37,9 @@ export function PlanView({ go, setLoad }) {
         <div className="no-print flex gap-5"><button onClick={copy} className="link">Copy as text</button><button onClick={() => window.print()} className="link">Print</button></div>
       </div>
 
-      <div className="no-print flex flex-wrap items-center gap-x-10 gap-y-3 border-y border-print py-3 mt-5">
+      <div className="no-print flex flex-wrap items-center gap-x-10 gap-y-3 border-y border-ink py-3 mt-5">
         <label className="flex items-center gap-3">Up to <input type="number" min="3" max="30" value={cap} onChange={e => setCap(e.target.value)} aria-label="Most units per term" className="field w-20 px-2 py-1.5" /> units a term</label>
-        <label className="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked={inOrder} onChange={e => setInOrder(e.target.checked)} className="w-5 h-5 accent-[rgb(var(--pen))]" /> Finish each recommended term before the next</label>
+        <label className="flex items-center gap-3 cursor-pointer"><input type="checkbox" checked={inOrder} onChange={e => setInOrder(e.target.checked)} className="w-5 h-5 accent-[rgb(var(--ink))]" /> Finish each recommended term before the next</label>
       </div>
 
       {plan.unscheduled.length > 0 && (
@@ -50,7 +50,7 @@ export function PlanView({ go, setLoad }) {
         {outcome && (
           <div className="sticky top-16 z-10 mt-5 bg-band px-4 py-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
             <p><strong>If you fail {failed.code}:</strong>{' '}
-              {outcome.extraTerms > 0 ? <strong className="text-failed">{plural(outcome.extraTerms, 'extra term')}, {outcome.termsToFinish} in all.</strong> : <strong className="text-passed">no extra terms.</strong>}{' '}
+              {outcome.extraTerms > 0 ? <strong className="text-failed">{plural(outcome.extraTerms, 'extra term')}, {outcome.termsToFinish} in all.</strong> : <strong className="text-ink">no extra terms.</strong>}{' '}
               {plural(moves.size, 'subject')} would move later, shown in red.</p>
             <button onClick={() => setFailId(null)} className="link">Back to the plan</button>
           </div>
@@ -60,13 +60,13 @@ export function PlanView({ go, setLoad }) {
       <ol className="mt-8 grid md:grid-cols-2 xl:grid-cols-3 print:grid-cols-2 gap-x-10 gap-y-10">
         {plan.terms.map(term => (
           <li key={term.index} className={`print-keep ${term.index === 1 ? 'md:col-span-2 xl:col-span-3 print:col-span-2' : ''}`}>
-            <h2 className="flex items-baseline justify-between gap-4 bg-band px-3 py-2 border-b border-print">
+            <h2 className="flex items-baseline justify-between gap-4 bg-band px-3 py-2 border-b border-ink">
               <span className="font-form text-xl leading-none">{term.index === 1 ? 'Next term' : `Term ${term.index}`}</span><span className="tabular-nums">{term.units} units</span>
             </h2>
             <ul>
               {term.subjects.map(s => (
                 <li key={s.id} className="flex items-center gap-3 border-b border-line px-3">
-                  <button onClick={() => openSubject(s.id)} className="flex-1 min-w-0 py-2 text-left hover:text-pen"><strong className="mr-2">{s.code}</strong><span className="text-muted">{s.title}</span></button>
+                  <button onClick={() => openSubject(s.id)} className="flex-1 min-w-0 py-2 text-left hover:underline underline-offset-4"><strong className="mr-2">{s.code}</strong><span className="text-muted">{s.title}</span></button>
                   {moves.has(s.id) && <strong className="text-failed whitespace-nowrap">{s.id === failId ? 'retake in' : 'to'} term {moves.get(s.id)}</strong>}
                   {term.index === 1 && !failed && <button onClick={() => setFailId(s.id)} aria-label={`What if I fail ${s.code}?`} className="no-print link text-sm whitespace-nowrap">What if I fail?</button>}
                   <span className="tabular-nums text-muted">{s.units}</span>

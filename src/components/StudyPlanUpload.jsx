@@ -106,8 +106,8 @@ export default function StudyPlanUpload({ onSaved, onCancel }) {
       <div className="space-y-4">
         <p>Choose the PDF of your program of study. You can check and fix every subject before saving.</p>
         <button type="button" onClick={() => fileRef.current?.click()} disabled={parsing}
-          className="w-full border-2 border-dashed border-muted/60 rounded-sheet py-14 grid justify-items-center gap-3 hover:border-pen hover:bg-pen/5 transition-colors">
-          <Icon name="upload" className="w-8 h-8 text-pen" />
+          className="w-full border-2 border-dashed border-muted/60 rounded-sheet py-14 grid justify-items-center gap-3 hover:border-ink hover:bg-ink/5 transition-colors">
+          <Icon name="upload" className="w-8 h-8 text-ink" />
           <span className="font-bold text-lg">{parsing ? 'Reading your PDF…' : 'Choose a PDF'}</span>
         </button>
         <input
@@ -137,7 +137,7 @@ export default function StudyPlanUpload({ onSaved, onCancel }) {
       </div>
 
       {warnings.map((w, i) => (
-        <p key={i} className="font-bold text-incomplete">
+        <p key={i} className="font-bold text-ink">
           {w}
         </p>
       ))}
@@ -263,7 +263,7 @@ export default function StudyPlanUpload({ onSaved, onCancel }) {
         </div>
         <button
           onClick={addRow}
-          className="w-full font-bold text-pen hover:bg-sunken py-3 border-t border-line"
+          className="w-full font-bold text-ink hover:bg-sunken py-3 border-t border-line"
         >
           Add a subject
         </button>

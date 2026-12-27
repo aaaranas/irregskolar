@@ -20,7 +20,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div role="status" className="toast no-print pointer-events-none fixed z-[70] bottom-20 lg:bottom-6 inset-x-4 flex justify-center">
+      <div role="status" className="toast no-print pointer-events-none fixed z-[70] bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-6 inset-x-4 flex justify-center">
         <AnimatePresence>
           {message && (
             <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }}

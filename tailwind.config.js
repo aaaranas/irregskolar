@@ -10,23 +10,16 @@ export default {
     colors: {
       transparent: 'transparent',
       current: 'currentColor',
-      ground: v('ground'),     // the page is the paper
-      band: v('band'),         // shaded bands, as on a printed form
-      surface: v('surface'),   // dialogs and inputs
+      ground: v('ground'),     // page background
+      band: v('band'),         // header, section headings, side panels
+      surface: v('surface'),   // dialogs, inputs, and text on ink
       sunken: v('sunken'),     // hovers and wells
-      line: v('line'),         // printed rules
-      ink: v('ink'),
-      muted: v('muted'),
-      print: v('print'),       // maroon form ink: headings and heavy rules
-      pen: v('pen'),           // ballpoint blue: links, actions, anything the student fills in
-      'on-pen': v('on-pen'),
-      mark: v('mark'),         // highlighter: "you can take this"
+      line: v('line'),         // light rules
+      ink: v('ink'),           // text, actions, heavy rules
+      muted: v('muted'),       // secondary text
+      mark: v('mark'),         // "you can take this"
       'on-mark': v('on-mark'),
-      passed: v('passed'),
-      enrolled: v('enrolled'),
-      waived: v('waived'),
-      incomplete: v('incomplete'),
-      failed: v('failed'),
+      failed: v('failed'),     // failing and errors only
     },
     fontFamily: {
       sans: ['"Archivo Variable"', 'Archivo', 'Arial', 'sans-serif'],

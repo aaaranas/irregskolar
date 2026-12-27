@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import StartPage from './pages/StartPage'
 import Dashboard from './pages/Dashboard'
+import { UpdateNotice } from './components/UpdateNotice'
 import { useStore } from './hooks/useStudent'
 import { downloadBackup } from './lib/store'
 
@@ -18,6 +19,7 @@ export default function App() {
 
   return (
     <>
+      <UpdateNotice />
       {!saved && (
         <p role="alert" className="no-print bg-failed text-surface px-4 sm:px-8 py-2.5">
           <strong>This browser isn't saving your changes.</strong> Storage is full or blocked, often by private browsing.{' '}

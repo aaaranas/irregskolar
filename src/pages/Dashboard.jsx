@@ -133,11 +133,11 @@ export default function Dashboard({ onChangeProgram }) {
           <nav aria-label="Main" className="hidden lg:flex self-stretch ml-10">
             {NAV.map(n => (
               <button key={n.key} onClick={() => go(n.key)} aria-current={section === n.key ? 'page' : undefined}
-                className={`px-4 font-bold ${section === n.key ? 'bg-ground' : 'hover:text-pen'}`}>{n.label}</button>
+                className={`px-4 font-bold ${section === n.key ? 'bg-ground' : 'hover:underline underline-offset-4'}`}>{n.label}</button>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1 sm:gap-4">
-            <button onClick={() => setSearching(true)} title="Ctrl K" className="h-10 px-2 font-bold hover:text-pen">Find<span className="hidden sm:inline"> a subject</span></button>
+            <button onClick={() => setSearching(true)} title="Ctrl K" className="h-10 px-2 font-bold hover:underline underline-offset-4">Find<span className="hidden sm:inline"> a subject</span></button>
             <Menu onChangeProgram={onChangeProgram} />
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function Dashboard({ onChangeProgram }) {
         {view === 'grades' && <GradesView />}
       </main>
 
-      <nav aria-label="Main" className="no-print lg:hidden fixed z-40 bottom-0 inset-x-0 h-16 bg-band border-t border-print grid grid-cols-4">
+      <nav aria-label="Main" className="no-print lg:hidden fixed z-40 bottom-0 inset-x-0 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-band border-t border-ink grid grid-cols-4">
         {NAV.map(n => (
           <button key={n.key} onClick={() => go(n.key)} aria-current={section === n.key ? 'page' : undefined}
             className={`font-bold ${section === n.key ? 'bg-ground' : ''}`}>{n.label}</button>

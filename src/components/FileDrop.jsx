@@ -25,13 +25,13 @@ export function FileDrop({ columns, example, parse, onRows }) {
   return (
     <div onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
       onDrop={e => { e.preventDefault(); setOver(false); handle(e.dataTransfer.files?.[0]) }}
-      className={`rounded-sheet border-2 border-dashed p-4 transition-colors ${over ? 'border-pen bg-pen/10' : 'border-muted/50'}`}>
+      className={`rounded-sheet border-2 border-dashed p-4 transition-colors ${over ? 'border-ink bg-ink/10' : 'border-muted/50'}`}>
       <input ref={input} type="file" hidden data-testid="grades-file" accept=".csv,.tsv,.txt,.pdf" onChange={e => { handle(e.target.files?.[0]); e.target.value = '' }} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <button onClick={() => input.current.click()} disabled={busy} className="btn-plain"><Icon name="upload" className="w-4 h-4" /> {busy ? 'Reading…' : 'Upload grades'}</button>
         <p className="flex-1 min-w-[14rem] text-muted leading-snug">CSV, text or PDF with columns for {columns}. For example: <span className="text-ink">{example}</span></p>
       </div>
-      {result && <p role={result.ok ? 'status' : 'alert'} className={`mt-3 font-bold ${result.ok ? 'text-passed' : 'text-failed'}`}>{result.text}</p>}
+      {result && <p role={result.ok ? 'status' : 'alert'} className={`mt-3 font-bold ${result.ok ? 'text-ink' : 'text-failed'}`}>{result.text}</p>}
     </div>
   )
 }

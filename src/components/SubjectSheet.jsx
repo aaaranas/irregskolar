@@ -45,13 +45,13 @@ export function SubjectSheet({ subjectId, onClose }) {
       <div className="p-6 space-y-7">
         <header>
           <div className="flex items-start justify-between gap-4">
-            <h2 className="font-form text-4xl leading-none text-print">{subject.code}</h2>
+            <h2 className="font-form text-4xl leading-none text-ink">{subject.code}</h2>
             <button onClick={onClose} aria-label="Close" className="-m-2 p-2 rounded text-muted hover:text-ink hover:bg-sunken"><Icon name="x" /></button>
           </div>
           <p className="text-lg leading-snug mt-3">{subject.title}</p>
           <p className="text-muted mt-1">{subject.units} units. Recommended in {termLabel(subject.year_level, subject.semester).toLowerCase()}.</p>
           {missing.length > 0 && !status && (
-            <p className="mt-3 font-bold text-incomplete">Pass {missing.map(s => s.code).join(' and ')} first.</p>
+            <p className="mt-3 font-bold text-ink">Pass {missing.map(s => s.code).join(' and ')} first.</p>
           )}
         </header>
 

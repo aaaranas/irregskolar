@@ -50,7 +50,7 @@ export function GradeCalculator() {
           </AnimatePresence>
           <div className="px-4 py-3 flex justify-between gap-4">
             <button onClick={() => change(cs => [...cs, newComp()])} className="link">Add a component</button>
-            <span className={total && Math.round(total) !== 100 ? 'font-bold text-incomplete' : 'text-muted'}>Weights add up to {total}%{total && Math.round(total) !== 100 ? ', not 100%' : ''}</span>
+            <span className={total && Math.round(total) !== 100 ? 'font-bold text-ink' : 'text-muted'}>Weights add up to {total}%{total && Math.round(total) !== 100 ? ', not 100%' : ''}</span>
           </div>
         </div>
         <button onClick={() => setResult(compute(comps))} className="btn-main w-full sm:w-auto px-7 py-3.5">Calculate grade</button>
@@ -62,10 +62,10 @@ export function GradeCalculator() {
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="bg-band p-6">
             <p className="font-bold">{result.left > 0 ? `So far, over ${result.weight}% of the grade` : 'Final grade'}</p>
             <p className="font-form text-5xl leading-none mt-2 tabular-nums">{result.point.toFixed(2)}</p>
-            <p className="mt-2"><strong className={result.point <= PASSING_MAX ? 'text-passed' : 'text-failed'}>{gradeRemark(result.point)}</strong>, {result.pct.toFixed(2)}%</p>
+            <p className="mt-2"><strong className={result.point <= PASSING_MAX ? 'text-ink' : 'text-failed'}>{gradeRemark(result.point)}</strong>, {result.pct.toFixed(2)}%</p>
             {result.needed != null && result.left > 0 && (
               <p className="border-t border-line pt-4 mt-4">
-                {result.needed <= 0 ? <strong className="text-passed">You've already earned enough to pass.</strong>
+                {result.needed <= 0 ? <strong className="text-ink">You've already earned enough to pass.</strong>
                   : result.needed > 100 ? <strong className="text-failed">Passing would take more than 100% on what's left.</strong>
                   : <>You need <strong>{Math.ceil(result.needed)}%</strong> on the remaining {result.left}% to pass.</>}
               </p>

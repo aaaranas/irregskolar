@@ -11,7 +11,7 @@ const COL = 205, ROW = 62
 function SubjectNode({ data }) {
   return (
     <div style={{ borderColor: data.dim ? 'rgb(var(--line))' : cssColor(data.status), opacity: data.dim ? 0.3 : 1 }}
-      className={`w-[158px] h-[48px] px-2 flex items-center gap-2 text-lg rounded border-2 text-ink transition-opacity ${data.status === 'eligible' ? 'bg-mark !text-on-mark' : 'bg-surface'} ${data.focus ? 'ring-4 ring-pen/50' : ''}`}>
+      className={`w-[158px] h-[48px] px-2 flex items-center gap-2 text-lg rounded border-2 text-ink transition-opacity ${data.status === 'eligible' ? 'bg-mark !text-on-mark' : 'bg-surface'} ${data.focus ? 'ring-4 ring-ink/30' : ''}`}>
       <Handle type="target" position={Position.Left} isConnectable={false} />
       <StatusMark status={data.status} size={20} />
       <strong className="whitespace-nowrap [font-stretch:75%]">{data.code}</strong>
@@ -19,7 +19,7 @@ function SubjectNode({ data }) {
     </div>
   )
 }
-const TermNode = ({ data }) => <div className="w-[158px] font-form text-4xl text-print">{data.label}</div>
+const TermNode = ({ data }) => <div className="w-[158px] font-form text-4xl text-ink">{data.label}</div>
 const nodeTypes = { subject: SubjectNode, term: TermNode }
 
 /** Terms run left to right. Within a term, subjects sit near the prerequisites they come from. */
@@ -58,7 +58,7 @@ export default function MapView({ initialFocus = null, go }) {
     const done = statusOf(a) === 'passed' || statusOf(a) === 'waived'
     return {
       id: `${a}-${b}`, source: a, target: b, type: 'default',
-      style: { stroke: inChain ? 'rgb(var(--pen))' : done ? 'rgb(var(--passed))' : 'rgb(var(--muted))', strokeWidth: inChain ? 5 : 2.5, opacity: focus && !inChain ? 0.1 : inChain ? 1 : 0.6 },
+      style: { stroke: inChain ? 'rgb(var(--ink))' : done ? 'rgb(var(--ink))' : 'rgb(var(--muted))', strokeWidth: inChain ? 5 : 2.5, opacity: focus && !inChain ? 0.1 : inChain ? 1 : 0.6 },
     }
   })
   const subject = focus && byId.get(focus)

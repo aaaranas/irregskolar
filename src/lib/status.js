@@ -1,9 +1,9 @@
 /** One place for what each status is called and which colour token it uses. */
 export const STATUS = {
-  passed:     { label: 'Passed',        color: 'passed' },
-  enrolled:   { label: 'Enrolled',      color: 'enrolled' },
-  waived:     { label: 'Credited',      color: 'waived' },
-  incomplete: { label: 'Incomplete',    color: 'incomplete' },
+  passed:     { label: 'Passed',        color: 'ink' },
+  enrolled:   { label: 'Enrolled',      color: 'ink' },
+  waived:     { label: 'Credited',      color: 'ink' },
+  incomplete: { label: 'Incomplete',    color: 'ink' },
   failed:     { label: 'Failed',        color: 'failed' },
   eligible:   { label: 'Available',     color: 'mark' },
   locked:     { label: 'Not yet open',  color: 'muted' },

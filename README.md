@@ -41,6 +41,7 @@ The app has four pages, in the order you'd use them.
 - **Prerequisite map:** trace what a subject needs and what it holds up. Open it from the checklist or a subject's details.
 - **Find a subject:** in the header, or press Ctrl/Cmd + K.
 - **Other programs:** import the PDF of a study plan and correct anything it misread before saving. Switch between programs from the menu; each keeps its own marks.
+- **Installable:** add it to a phone or computer from the menu. It then opens full screen and works offline, and offers new versions when they're ready.
 - **Backup file:** save your data from the menu and open it on another device.
 - Phone and desktop layouts, light and dark themes, and reduced-motion support.
 
@@ -55,6 +56,7 @@ The app has four pages, in the order you'd use them.
 | Storage | The browser's local storage. There is no backend |
 | Graph | React Flow |
 | PDF parsing | pdf.js |
+| Install and offline | vite-plugin-pwa (Workbox) |
 
 ## Getting Started
 
@@ -78,11 +80,14 @@ Open [http://localhost:5173](http://localhost:5173).
 
 `npm run build` writes a static site to `dist/`. Any static host can serve it, with no environment variables or database. It expects to be at the root of its domain.
 
+Installing and offline use need `https`. They only work in the built app, so test them with `npm run build && npm run preview`, not `npm run dev`. After each deploy, people who already have the app see a message offering the new version.
+
 ## Where Your Data Lives
 
 Marks, grades and imported study plans are saved in local storage, in one browser on one device. Nothing you enter is sent to a server.
 
 - **Devices don't sync.** To move, use **Save a backup** in the menu, then **Open a backup** on the other device. Opening one replaces what's there.
+- **On iPhone and iPad, the installed app has its own storage,** separate from Safari. Install before marking subjects, or bring them over with a backup.
 - **Browsers can delete it.** Clearing site data removes everything, and Safari may do so after about a week without a visit. Keep a backup.
 - **Anyone using the same browser can see it.** On a shared computer, choose **Erase everything** when you're done.
 

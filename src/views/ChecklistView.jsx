@@ -29,7 +29,7 @@ function PenPicker({ pen, setPen }) {
     </button>
   )
   return (
-    <div role="group" aria-label="What tapping a subject does" className="sticky top-14 lg:top-16 z-20 bg-ground border-y border-print py-2 mt-5 grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1">
+    <div role="group" aria-label="What tapping a subject does" className="sticky top-14 lg:top-16 z-20 bg-ground border-y border-ink py-2 mt-5 grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1">
       <span className="hidden sm:inline mr-2">Tap a subject to</span>
       {option('details', 'See details')}
       <span className="hidden sm:inline mx-2 text-muted">or mark it</span>
@@ -62,9 +62,9 @@ export function ChecklistView({ go }) {
     const todo = t.subjects.filter(s => !isDone(statusOf(s.id)))
     const passable = todo.filter(s => !['failed', 'incomplete'].includes(records[s.id]?.status))
     const offer = passable.length > 0 && (t === firstUntouched || t.subjects.some(s => records[s.id]))
-    return todo.length === 0 ? <strong className="text-passed">All done</strong> : <>
+    return todo.length === 0 ? <strong className="text-ink">All done</strong> : <>
       <span className="tabular-nums text-muted">{t.subjects.length - todo.length} of {t.subjects.length}</span>
-      {offer && <button onClick={() => mark(passable.map(s => s.id), 'passed', termLabel(t.year, t.semester))} aria-label={`Mark all of ${termLabel(t.year, t.semester)} passed`} className="text-pen underline underline-offset-4 hover:text-ink">Pass all</button>}
+      {offer && <button onClick={() => mark(passable.map(s => s.id), 'passed', termLabel(t.year, t.semester))} aria-label={`Mark all of ${termLabel(t.year, t.semester)} passed`} className="text-ink underline underline-offset-4 hover:text-ink">Pass all</button>}
     </>
   }
 
@@ -96,12 +96,12 @@ export function ChecklistView({ go }) {
         <div className="overflow-x-auto">
           <div style={{ minWidth: `${terms.length * 8.2}rem` }}>
             <div className="grid bg-band" style={columns}>
-              {years.map((y, i) => <h2 key={y.year ?? 'none'} style={{ gridColumn: `span ${y.terms.length}` }} className={`font-form text-xl leading-none px-2 pt-2.5 pb-2 ${i ? 'border-l border-print' : ''}`}>{YEARS[y.year - 1] ?? 'Unscheduled'}</h2>)}
+              {years.map((y, i) => <h2 key={y.year ?? 'none'} style={{ gridColumn: `span ${y.terms.length}` }} className={`font-form text-xl leading-none px-2 pt-2.5 pb-2 ${i ? 'border-l border-ink' : ''}`}>{YEARS[y.year - 1] ?? 'Unscheduled'}</h2>)}
             </div>
-            <div className="grid border-b border-print" style={columns}>
+            <div className="grid border-b border-ink" style={columns}>
               {terms.map((t, i) => (
-                <section key={t.key} aria-label={termLabel(t.year, t.semester)} className={`flex flex-col ${i ? (terms[i - 1].year === t.year ? 'border-l border-line' : 'border-l border-print') : ''}`}>
-                  <h3 className="px-2 py-1.5 bg-band/50 border-b border-print">{semLabel(t.semester)}</h3>
+                <section key={t.key} aria-label={termLabel(t.year, t.semester)} className={`flex flex-col ${i ? (terms[i - 1].year === t.year ? 'border-l border-line' : 'border-l border-ink') : ''}`}>
+                  <h3 className="px-2 py-1.5 bg-band/50 border-b border-ink">{semLabel(t.semester)}</h3>
                   <ul className="flex-1">{t.subjects.map(s => <li key={s.id} className="border-b border-line">{row(s, true)}</li>)}</ul>
                   <p className="px-2 h-11 flex items-center justify-between gap-2">{termFoot(t)}</p>
                 </section>
@@ -113,7 +113,7 @@ export function ChecklistView({ go }) {
         <div className="md:columns-2 gap-8 mt-4">
           {terms.map(t => (
             <section key={t.key} className="break-inside-avoid mb-7">
-              <div className="flex items-baseline justify-between gap-3 bg-band px-3 py-2 border-b border-print">
+              <div className="flex items-baseline justify-between gap-3 bg-band px-3 py-2 border-b border-ink">
                 <h2 className="font-form text-xl leading-none">{termLabel(t.year, t.semester)}</h2>
                 <p className="flex gap-4">{termFoot(t)}</p>
               </div>

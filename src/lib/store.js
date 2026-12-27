@@ -8,6 +8,7 @@
  * Subject ids are "programId/CODE", so re-importing a study plan keeps the marks of subjects whose code is unchanged.
  */
 import { BSCS } from '../data/bscs.js'
+import { isIOS } from './install.js'
 
 const KEY = 'irregskolar'
 const STATUSES = ['passed', 'failed', 'enrolled', 'waived', 'incomplete']
@@ -101,13 +102,20 @@ export function eraseAll() {
   try { for (const key of [`${KEY}-unreadable`, 'unit-cap', 'plan-in-order']) localStorage.removeItem(key) } catch { /* storage is blocked, so nothing is there */ }
 }
 
-export function downloadBackup() {
+/** Hand the student their data as a file. Returns false if they cancelled. */
+export async function downloadBackup() {
   const now = new Date()
   const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-')
-  const url = URL.createObjectURL(new Blob([JSON.stringify(state.data, null, 1)], { type: 'application/json' }))
-  const link = Object.assign(document.createElement('a'), { href: url, download: `irregskolar-${day}.json` })
-  link.click()
+  const file = new File([JSON.stringify(state.data, null, 1)], `irregskolar-${day}.json`, { type: 'application/json' })
+
+  // Installed apps on iPhone handle downloads poorly, but the Share menu can save to Files.
+  if (isIOS && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true } catch (err) { if (err.name === 'AbortError') return false }
+  }
+  const url = URL.createObjectURL(file)
+  Object.assign(document.createElement('a'), { href: url, download: file.name }).click()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
+  return true
 }
 
 /** Read a backup file. Throws an Error whose message can be shown to the student. */

@@ -38,7 +38,7 @@ export function Dialog({ label, onClose, side = 'sheet', children }) {
   const away = !sheet ? { opacity: 0, y: -16 } : wide ? { x: '100%' } : { y: '100%' }
   return (
     <div className="fixed inset-0 z-50">
-      <motion.div className="absolute inset-0 bg-[#0c102a]/60" onClick={onClose}
+      <motion.div className="absolute inset-0 bg-[#000]/50" onClick={onClose}
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
       <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}
         initial={away} animate={{ x: 0, y: 0, opacity: 1 }} exit={away} transition={{ type: 'spring', stiffness: 380, damping: 38 }}

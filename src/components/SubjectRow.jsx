@@ -23,14 +23,14 @@ export function SubjectRow({ subject, status, grade, onClick, action, compact = 
           <span className="relative">{subject.code}</span>
           {status === 'enrolled' && (
             <svg aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute -left-2 -top-1 w-[calc(100%+1rem)] h-[calc(100%+0.5rem)] overflow-visible">
-              <motion.path d={RING} fill="none" stroke="rgb(var(--pen))" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round"
+              <motion.path d={RING} fill="none" stroke="rgb(var(--ink))" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round"
                 initial={changed ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 0.35 }} />
             </svg>
           )}
         </span>
         {!compact && <span className="text-muted">{subject.title}</span>}
       </span>
-      {showGrade && <span className={`ml-auto tabular-nums ${compact ? 'text-sm [font-stretch:75%]' : ''} ${status === 'failed' ? 'text-failed' : 'text-pen'}`}>{Number(grade) ? Number(grade).toFixed(2) : grade}</span>}
+      {showGrade && <span className={`ml-auto tabular-nums ${compact ? 'text-sm [font-stretch:75%]' : ''} ${status === 'failed' ? 'text-failed' : 'text-ink'}`}>{Number(grade) ? Number(grade).toFixed(2) : grade}</span>}
     </button>
   )
 }

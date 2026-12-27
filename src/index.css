@@ -5,67 +5,54 @@
 @tailwind utilities;
 
 @layer base {
+  /* Neutrals only. Status is told apart by the shape of its mark; red is kept for failing and errors. */
   :root {
     color-scheme: light;
-    --ground: 255 254 253;
-    --band: 248 222 226;
-    --surface: 255 254 253;
-    --sunken: 250 235 236;
-    --line: 216 178 184;
-    --ink: 33 28 52;
-    --muted: 100 72 88;
-    --print: 122 18 34;
-    --pen: 30 58 184;
-    --on-pen: 255 255 255;
-    --mark: 255 229 61;
-    --on-mark: 33 28 52;
-    --passed: 12 104 62;
-    --enrolled: 30 58 184;
-    --waived: 116 48 150;
-    --incomplete: 166 76 6;
-    --failed: 198 20 30;
+    --ground: 255 255 255;
+    --band: 240 240 241;
+    --surface: 255 255 255;
+    --sunken: 246 246 247;
+    --line: 216 216 219;
+    --ink: 24 24 27;
+    --muted: 96 96 104;
+    --mark: 214 214 218;
+    --on-mark: 24 24 27;
+    --failed: 190 28 36;
   }
 
-  /* Dark follows carbon paper: blue-black with pale print. */
   .dark {
     color-scheme: dark;
-    --ground: 24 22 44;
-    --band: 50 40 72;
-    --surface: 24 22 44;
-    --sunken: 46 43 78;
-    --line: 78 72 116;
-    --ink: 244 238 244;
-    --muted: 190 178 204;
-    --print: 255 170 182;
-    --pen: 152 178 255;
-    --on-pen: 19 18 36;
-    --mark: 255 229 61;
-    --on-mark: 33 28 52;
-    --passed: 102 214 156;
-    --enrolled: 152 178 255;
-    --waived: 218 160 244;
-    --incomplete: 255 170 96;
-    --failed: 255 126 126;
+    --ground: 23 23 25;
+    --band: 38 38 41;
+    --surface: 23 23 25;
+    --sunken: 45 45 49;
+    --line: 68 68 74;
+    --ink: 240 240 242;
+    --muted: 168 168 176;
+    --mark: 84 84 92;
+    --on-mark: 255 255 255;
+    --failed: 255 128 128;
   }
 
   html { -webkit-font-smoothing: antialiased; scrollbar-color: rgb(var(--line)) transparent; }
   body { @apply bg-ground text-ink font-sans text-base; }
 
-  :focus-visible { outline: 3px solid rgb(var(--pen)); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid rgb(var(--ink)); outline-offset: 2px; }
+  /* Keep clear of notches and rounded corners when installed. */
+  body { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); }
   ::selection { background: rgb(var(--mark)); color: rgb(var(--on-mark)); }
 }
 
 @layer components {
-  /* Condensed, heavy Archivo: the printed parts of the form. */
+  /* Condensed, heavy Archivo: headings and big numbers. */
   .font-form { font-family: 'Archivo Variable', Arial, sans-serif; font-stretch: 70%; font-weight: 800; }
 
   .panel { @apply bg-surface border border-line rounded-sheet; }
-  .title { @apply font-form text-3xl sm:text-4xl leading-none text-print; text-wrap: balance; }
+  .title { @apply font-form text-3xl sm:text-4xl leading-none text-ink; text-wrap: balance; }
   .subtitle { @apply font-bold text-lg leading-snug; }
 
-  /* Whatever the student fills in is in ballpoint. */
   .field {
-    @apply w-full bg-surface border border-muted/60 rounded px-3 py-2 text-pen
+    @apply w-full bg-surface border border-muted/60 rounded px-3 py-2 text-ink
            placeholder:text-muted hover:border-ink transition-colors;
   }
 
@@ -73,14 +60,14 @@
     @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 font-bold leading-none
            whitespace-nowrap transition-colors disabled:opacity-50 disabled:pointer-events-none;
   }
-  .btn-main  { @apply btn bg-pen text-on-pen hover:bg-ink hover:text-surface; }
+  .btn-main  { @apply btn bg-ink text-surface hover:bg-ink/80; }
   .btn-plain { @apply btn border border-muted/60 text-ink hover:border-ink hover:bg-sunken; }
-  .link      { @apply font-bold text-pen underline underline-offset-4 decoration-2 decoration-pen/30 hover:decoration-pen; }
+  .link      { @apply font-bold text-ink underline underline-offset-4 decoration-2 decoration-ink/30 hover:decoration-ink; }
 }
 
 /* On phones, keep messages clear of the load bar. */
 @media (max-width: 1023px) {
-  body:has([data-load-bar]) .toast { bottom: 11.5rem; }
+  body:has([data-load-bar]) .toast { bottom: calc(11.5rem + env(safe-area-inset-bottom)); }
 }
 
 .react-flow__attribution { display: none; }
@@ -95,6 +82,6 @@
 
 @media print {
   .no-print { display: none !important; }
-  :root, .dark { --ground: 255 255 255; --surface: 255 255 255; --ink: 0 0 0; --print: 0 0 0; --pen: 0 0 0; --muted: 60 60 60; --line: 150 150 150; }
+  :root, .dark { --ground: 255 255 255; --surface: 255 255 255; --band: 240 240 240; --ink: 0 0 0; --muted: 60 60 60; --line: 150 150 150; --failed: 0 0 0; }
   .print-keep { break-inside: avoid; }
 }
