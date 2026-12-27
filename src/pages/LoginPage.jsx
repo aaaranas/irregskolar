@@ -68,6 +68,9 @@ export default function LoginPage() {
         </div>
         <TryIt />
       </main>
+      <footer className="max-w-6xl mx-auto px-4 sm:px-8 pb-10 text-muted">
+        Built by <a href="https://andre-milan-aranas.vercel.app" className="link">Andre Milan Arañas</a>
+      </footer>
     </div>
   )
 }
