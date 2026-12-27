@@ -14,7 +14,7 @@ export default function StartPage({ onDone }) {
   return (
     <div className="min-h-screen">
       <header className="bg-band"><div className="max-w-page mx-auto px-4 sm:px-8 h-14 lg:h-16 flex items-center"><Brand className="!text-xl lg:!text-2xl" /></div></header>
-      <main className="max-w-page mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-28">
+      <main className="max-w-page mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-16">
         {importing ? (
           <div className="max-w-4xl space-y-5">
             <h1 className="title">Import a study plan</h1>
@@ -48,6 +48,9 @@ export default function StartPage({ onDone }) {
           </div>
         )}
       </main>
+      <footer className="max-w-page mx-auto px-4 sm:px-8 pb-10 text-muted">
+        Built by <a href="https://andre-milan-aranas.vercel.app" className="link">Andre Milan Arañas</a>
+      </footer>
     </div>
   )
 }
